@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Municipal AI Operations · Request Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--navy:#1B3A5C;--navy-deep:#0F2236;--green:#2E7D4F;--gold:#C8922A;--bg:#F7F6F3;--surface:#FFFFFF;--border:#DDD9D0;--text:#1A1A1A;--muted:#6B6560;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+    .app{max-width:960px;margin:0 auto;padding:1.5rem}
+    .header{background:var(--navy);color:white;padding:14px 20px;border-radius:8px;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+    .header-brand{font-size:15px;font-weight:500}
+    .header-town{font-size:12px;opacity:.7;margin-top:2px}
+    .header-dash-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:white;padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .header-dash-btn:hover{background:rgba(255,255,255,.25)}
+    .landing{text-align:center;padding:3rem 1rem}
+    .landing h1{font-size:22px;font-weight:500;margin-bottom:.5rem}
+    .landing p{color:var(--muted);font-size:15px;margin-bottom:2rem}
+    .town-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;max-width:500px;margin:0 auto 1.5rem}
+    .town-card{background:var(--surface);border:0.5px solid var(--border);border-radius:8px;padding:16px;cursor:pointer;text-align:left;transition:border-color .15s}
+    .town-card:hover{border-color:var(--navy)}
+    .town-card-name{font-size:14px;font-weight:500}
+    .town-card-state{font-size:12px;color:var(--muted);margin-top:2px}
+    .dash-link{font-size:13px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+    .tabs{display:flex;gap:2px;background:#E8E5DF;padding:3px;border-radius:8px;margin-bottom:1.5rem}
+    .tab{flex:1;padding:8px;text-align:center;font-size:13px;font-weight:500;border-radius:6px;cursor:pointer;color:var(--muted);border:none;background:transparent;font-family:'DM Sans',sans-serif}
+    .tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+    .section-label{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
+    .type-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-bottom:1.5rem}
+    .type-btn{background:var(--surface);border:0.5px solid var(--border);border-radius:8px;padding:14px;cursor:pointer;text-align:left;transition:all .15s;font-family:'DM Sans',sans-serif}
+    .type-btn:hover{border-color:var(--navy);background:#F0F4F8}
+    .type-btn-label{font-size:13px;font-weight:500;color:var(--text);display:block;margin-bottom:2px}
+    .type-btn-cat{font-size:11px;color:var(--muted)}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .form-full{grid-column:1/-1}
+    .field label{display:block;font-size:13px;font-weight:500;color:var(--text);margin-bottom:5px}
+    .field input,.field select,.field textarea{width:100%;font-family:'DM Sans',sans-serif;font-size:14px;border:1.5px solid var(--border);border-radius:6px;padding:9px 11px;background:var(--bg);color:var(--text);outline:none;transition:border-color .15s}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--navy);background:var(--surface)}
+    .field textarea{min-height:80px;resize:vertical}
+    .urgency-row{display:flex;gap:8px}
+    .urgency-opt{flex:1;text-align:center;padding:8px;border:0.5px solid var(--border);border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;color:var(--muted);transition:all .15s;background:var(--surface)}
+    .urgency-opt.sel-low{border-color:#888;background:#F1EFE8;color:#5F5E5A}
+    .urgency-opt.sel-normal{border-color:#3B6D11;background:#EAF3DE;color:#3B6D11}
+    .urgency-opt.sel-high{border-color:#BA7517;background:#FAEEDA;color:#BA7517}
+    .urgency-opt.sel-urgent{border-color:#A32D2D;background:#FCEBEB;color:#A32D2D}
+    .submit-btn{width:100%;background:var(--navy);color:white;border:none;padding:12px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:1rem}
+    .submit-btn:hover{background:var(--navy-deep)}
+    .back-btn{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0;font-family:'DM Sans',sans-serif;margin-bottom:1rem;display:flex;align-items:center;gap:4px}
+    .back-btn:hover{color:var(--text)}
+    .req-card{background:var(--surface);border:0.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:10px}
+    .req-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+    .req-card-title{font-size:14px;font-weight:500}
+    .req-card-meta{font-size:12px;color:var(--muted);margin-top:2px}
+    .req-card-note{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6;border-top:0.5px solid var(--border);padding-top:8px}
+    .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+    .badge-submitted{background:#E6F1FB;color:#185FA5}
+    .badge-review{background:#FAEEDA;color:#854F0B}
+    .badge-progress{background:#EEEDFE;color:#534AB7}
+    .badge-delivered{background:#EAF3DE;color:#3B6D11}
+    .badge-complete{background:#E1F5EE;color:#0F6E56}
+    .empty{text-align:center;padding:3rem 1rem;color:var(--muted);font-size:14px}
+    .dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+    .dash-stat{background:var(--surface);border:0.5px solid var(--border);border-radius:8px;padding:14px}
+    .dash-stat-num{font-size:24px;font-weight:500;line-height:1}
+    .dash-stat-label{font-size:12px;color:var(--muted);margin-top:4px}
+    .dash-req{background:var(--surface);border:0.5px solid var(--border);border-radius:8px;padding:14px;margin-bottom:8px}
+    .dash-req-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+    .dash-req-title{font-size:14px;font-weight:500}
+    .dash-req-meta{font-size:12px;color:var(--muted);margin-top:2px}
+    .dash-req-body{font-size:13px;color:var(--muted);margin:8px 0;line-height:1.6}
+    .status-select{font-size:12px;font-family:'DM Sans',sans-serif;border:0.5px solid var(--border);border-radius:4px;padding:4px 8px;background:var(--surface);color:var(--text)}
+    .dash-filter-row{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+    .filter-btn{font-size:12px;padding:5px 12px;border:0.5px solid var(--border);border-radius:20px;cursor:pointer;background:var(--surface);color:var(--muted);font-family:'DM Sans',sans-serif}
+    .filter-btn.active{background:var(--navy);color:white;border-color:var(--navy)}
+    .notes-area{width:100%;font-size:12px;font-family:'DM Sans',sans-serif;margin-top:8px;border-radius:4px;resize:vertical;min-height:48px;border:1px solid var(--border);padding:6px 8px;background:var(--bg);color:var(--text)}
+    .town-row{background:var(--surface);border:0.5px solid var(--border);border-radius:8px;padding:16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s;display:flex;align-items:center;justify-content:space-between}
+    .town-row:hover{border-color:var(--navy)}
+    .town-row-left h3{font-size:15px;font-weight:500;margin-bottom:4px}
+    .town-row-left p{font-size:12px;color:var(--muted)}
+    .town-row-right{display:flex;align-items:center;gap:12px}
+    .progress-bar-wrap{width:120px;height:6px;background:#E8E5DF;border-radius:3px;overflow:hidden}
+    .progress-bar-fill{height:100%;background:var(--green);border-radius:3px}
+    .progress-pct{font-size:12px;color:var(--muted);min-width:32px;text-align:right}
+    .checklist-header{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;flex-wrap:wrap}
+    .checklist-header h2{font-size:20px;font-weight:500}
+    .phase-block{background:var(--surface);border:0.5px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:10px}
+    .phase-header{background:var(--navy);color:white;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+    .phase-header-left{display:flex;align-items:center;gap:10px}
+    .phase-num{font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--gold)}
+    .phase-title{font-size:14px;font-weight:500}
+    .phase-count{font-size:12px;color:rgba(255,255,255,.6)}
+    .phase-items{padding:8px 18px}
+    .phase-collapsed .phase-items{display:none}
+    .check-item{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:0.5px solid #F0EDE8}
+    .check-item:last-child{border-bottom:none}
+    .check-box{width:18px;height:18px;border:1.5px solid var(--border);border-radius:4px;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .15s;background:var(--surface);user-select:none}
+    .check-box.checked{background:var(--green);border-color:var(--green);color:white;font-size:11px;font-weight:600}
+    .check-text{font-size:13px;color:var(--text);line-height:1.5;flex:1}
+    .check-text.done{color:var(--muted);text-decoration:line-through}
+    .check-sub{font-size:12px;color:var(--muted);margin-top:2px;font-style:italic}
+    .pin-wrap{max-width:280px;margin:4rem auto;text-align:center}
+    .pin-wrap h2{font-size:18px;font-weight:500;margin-bottom:.5rem}
+    .pin-wrap p{font-size:14px;color:var(--muted);margin-bottom:1.5rem}
+    .pin-input{width:100%;text-align:center;font-size:24px;letter-spacing:.3em;padding:12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;background:var(--bg)}
+    .pin-err{color:#A32D2D;font-size:13px;margin-top:.5rem}
+    .success-wrap{text-align:center;padding:2.5rem 1rem}
+    .success-wrap h2{font-size:20px;font-weight:500;margin-bottom:.5rem}
+    .success-wrap p{font-size:14px;color:var(--muted);margin-bottom:1.5rem}
+    .success-id{font-size:13px;color:var(--muted);background:#E8E5DF;padding:8px 16px;border-radius:6px;display:inline-block;margin-bottom:1.5rem;font-family:monospace}
+    @media(max-width:600px){.form-grid{grid-template-columns:1fr}.form-full{grid-column:1}.dash-grid{grid-template-columns:repeat(2,1fr)}.progress-bar-wrap{display:none}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div><div class="header-brand">Municipal AI Operations</div><div class="header-town" id="header-town">Request Portal</div></div>
+    <button class="header-dash-btn" onclick="goDash()">Tanya's Dashboard</button>
+  </div>
+  <div id="main"></div>
+</div>
+<script>
+const TOWNS=[
+  {id:"sunapee",name:"Town of Sunapee",state:"NH",contact:"Town Manager",phone:"(603) 763-2212"},
+  {id:"wilmot",name:"Town of Wilmot",state:"NH",contact:"",phone:""},
+  {id:"newbury",name:"Town of Newbury",state:"NH",contact:"",phone:""},
+  {id:"springfield",name:"Town of Springfield",state:"NH",contact:"",phone:""},
+];
+const TYPES=[
+  {id:"road",label:"Road closure / infrastructure",cat:"Communications"},
+  {id:"event",label:"Event announcement",cat:"Communications"},
+  {id:"meeting",label:"Meeting notice",cat:"Communications"},
+  {id:"emergency",label:"Emergency / weather alert",cat:"Communications"},
+  {id:"newsletter",label:"Newsletter item",cat:"Communications"},
+  {id:"program",label:"Program description",cat:"Communications"},
+  {id:"grant-research",label:"Grant opportunity research",cat:"Grant Support"},
+  {id:"grant-narrative",label:"Grant narrative",cat:"Grant Support"},
+  {id:"grant-report",label:"Grant progress report",cat:"Grant Support"},
+  {id:"ordinance",label:"Ordinance plain-language summary",cat:"Planning & Policy"},
+  {id:"public-hearing",label:"Public hearing notice",cat:"Planning & Policy"},
+  {id:"budget",label:"Budget narrative",cat:"Budget & Finance"},
+  {id:"warrant",label:"Warrant article explanation",cat:"Budget & Finance"},
+  {id:"job",label:"Job posting",cat:"HR & Operations"},
+  {id:"sop",label:"Standard operating procedure",cat:"HR & Operations"},
+  {id:"annual",label:"Annual town report section",cat:"Special Projects"},
+  {id:"other",label:"Other / describe your need",cat:"Special Projects"},
+];
+const FIELDS={
+  road:["Road or area affected","Type of closure","Reason","Start date","Expected end date","Detour route (if applicable)"],
+  event:["Event name","Date and time","Location","Description","Audience","Cost","Registration details"],
+  meeting:["Board or committee","Meeting type","Date and time","Location","Key agenda items"],
+  emergency:["Type of alert","What is happening","Area affected","What residents should do","Expected duration"],
+  newsletter:["Topic","Key information residents need","Any deadline or action required"],
+  program:["Program name","Dates and schedule","Audience / age group","Cost","How to register"],
+  "grant-research":["Grant program name or URL","What project or need it could fund","Any deadline you are aware of"],
+  "grant-narrative":["Project name","Grant program","Grant criteria or requirements","Project description and community need"],
+  "grant-report":["Grant program","Project update","Spending summary","Outcomes achieved to date"],
+  ordinance:["Ordinance or bylaw name or number","Paste the ordinance text or describe it","Who needs this explained"],
+  "public-hearing":["Board issuing the notice","Subject of the hearing","Applicant name if applicable","Property address if applicable","Date and time","What is being considered"],
+  budget:["Department","Budget request amount","Key priorities this budget supports","Any significant changes from prior year"],
+  warrant:["Warrant article number and title","Legal language of the article","Background and purpose"],
+  job:["Job title","Department","Full time / part time / seasonal","Main responsibilities","Required qualifications","Salary or hourly rate","Application deadline"],
+  sop:["Process or procedure name","Department","Step by step description of the process","Who is responsible at each step"],
+  annual:["Department","Major accomplishments this year","Key data or metrics","Priorities for next year"],
+  other:["Describe what you need","Any relevant details or context","Preferred format for the deliverable"],
+};
+const PHASES=[
+  {id:"p1",num:"Phase 1",title:"Pre-launch preparation",items:[
+    ["Visit the town website and note the CMS platform",""],
+    ["Screenshot 3-5 examples of their current communications","Save to town folder"],
+    ["Identify exact department names from the website","Exact spelling matters"],
+    ["Note governing body name","Selectboard, Town Council, etc."],
+    ["Find phone numbers and confirm email format","e.g. @townname.nh.gov"],
+    ["Look for brand colors or logo - download if available",""],
+    ["Check their Facebook page for communication style",""],
+    ["Note population, county, and key landmarks",""],
+    ["Create town folder in your documents",""],
+    ["Copy Build & Management Tracker and name it for this town",""],
+    ["Copy all three master templates into the town folder",""],
+    ["Fill in and send the service agreement for signature",""],
+  ]},
+  {id:"p2",num:"Phase 2",title:"Onboarding meeting",items:[
+    ["Complete the full Onboarding Intake Document","All 11 sections"],
+    ["Confirm exact department names and abbreviations",""],
+    ["Confirm governing body name and meeting schedule",""],
+    ["Ask about political sensitivities and communication boundaries",""],
+    ["Collect brand assets - logo files, colors, fonts",""],
+    ["Set up project board and walk them through request submission",""],
+    ["Create the dedicated Claude for Work workspace",""],
+    ["Configure workspace as private - no training on data",""],
+    ["Upload completed intake document to the workspace","Permanent context"],
+    ["Update the Build & Management Tracker",""],
+  ]},
+  {id:"p3",num:"Phase 3",title:"Week 1 - Brand & voice guidelines",items:[
+    ["Open TEMPLATE-brand-voice-guidelines.docx",""],
+    ["Fill in all config variables from the intake document",""],
+    ["Write the before/after examples from real communications",""],
+    ["Confirm exact color codes from website or logo files",""],
+    ["Add logo to document header if files were provided",""],
+    ["Review full document against intake notes",""],
+    ["Send to town manager for review","Request 48-hour turnaround"],
+    ["Incorporate feedback and finalize",""],
+    ["Upload approved guidelines to Claude workspace",""],
+    ["Mark Brand & Voice Guidelines as Live in tracker",""],
+  ]},
+  {id:"p4",num:"Phase 4",title:"Weeks 1-2 - Core build",items:[
+    ["Configure TEMPLATE-town-landing-page.html","~15 minutes"],
+    ["Write three before/after examples from real town communications",""],
+    ["Set portal URL in config to # until portal is deployed",""],
+    ["Deploy landing page to [town].municipalaioperations.com",""],
+    ["Test all sections and links on desktop and mobile",""],
+    ["Configure TEMPLATE-communications-portal.html","~10 minutes"],
+    ["Copy approved voice guidelines into portal config","Critical - copy exactly"],
+    ["Update departments list to match exact town names",""],
+    ["Test each request type with real data","Does output match voice guidelines?"],
+    ["Deploy portal to portal-[town].municipalaioperations.com",""],
+    ["Update portalUrl in landing page config and redeploy",""],
+    ["Add town to request portal TOWNS array and redeploy",""],
+    ["Send portal link to town manager with walkthrough note",""],
+    ["Mark Landing Page, Portal, and Request Portal as Live",""],
+  ]},
+  {id:"p5",num:"Phase 5",title:"Weeks 3-8 - Additional apps",items:[
+    ["Newsletter Builder - build and test",""],
+    ["Meeting Minutes Assistant - test with Selectboard minutes",""],
+    ["Grant Opportunity Summarizer - test against an active deadline",""],
+    ["Job Posting Builder - test with a real or recent posting",""],
+    ["Emergency Communications Protocol - build three-stage template",""],
+    ["Additional apps per town request or identified need",""],
+  ]},
+  {id:"p6",num:"Ongoing",title:"Monthly maintenance",items:[
+    ["Review all active apps for errors or edge cases reported",""],
+    ["Update voice guidelines if town changes terminology or contacts",""],
+    ["Update department list in portal config if departments change",""],
+    ["Check Netlify deployments are active and SSL certificates valid",""],
+    ["Review request queue - all requests resolved or in progress",""],
+    ["Confirm billing received for the month",""],
+    ["Send quarterly summary to town manager","What was delivered, what is next"],
+  ]},
+];
+const PIN="2661";
+const REQ_KEY="mao-requests-v1";
+const CHECK_KEY="mao-checklist-v1";
+let state={view:"landing",town:null,tab:"submit",selType:null,form:{},urgency:"normal",submittedId:null,dashFilter:"all",dashNotes:{},dashTab:"requests",checklistTown:null,collapsed:{}};
+function loadReqs(){try{const r=localStorage.getItem(REQ_KEY);return r?JSON.parse(r):[]}catch(e){return[]}}
+function saveReqs(r){try{localStorage.setItem(REQ_KEY,JSON.stringify(r))}catch(e){}}
+function addReq(req){const r=loadReqs();r.push(req);saveReqs(r);}
+function updStatus(id,s){const r=loadReqs();const x=r.find(i=>i.id===id);if(x){x.status=s;x.updatedAt=new Date().toISOString();}saveReqs(r);}
+function updNotes(id,n){const r=loadReqs();const x=r.find(i=>i.id===id);if(x){x.tanyaNotes=n;}saveReqs(r);}
+function loadCL(){try{const r=localStorage.getItem(CHECK_KEY);return r?JSON.parse(r):{}}catch(e){return{}}}
+function saveCL(c){try{localStorage.setItem(CHECK_KEY,JSON.stringify(c))}catch(e){}}
+function toggleCheck(tid,pid,idx){const c=loadCL();const k=tid+"_"+pid+"_"+idx;c[k]=!c[k];saveCL(c);renderCLTown(tid);updateTownsList();}
+function isChecked(tid,pid,idx){return!!loadCL()[tid+"_"+pid+"_"+idx];}
+function townProg(tid){const total=PHASES.reduce((a,p)=>a+p.items.length,0);const done=PHASES.reduce((a,p)=>a+p.items.filter((_,i)=>isChecked(tid,p.id,i)).length,0);return{done,total,pct:total?Math.round(done/total*100):0};}
+function genId(){return"REQ-"+Date.now().toString(36).toUpperCase().slice(-6)}
+function fmtDate(iso){if(!iso)return"";const d=new Date(iso);return d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}
+function badge(s){const m={submitted:"badge-submitted",review:"badge-review",progress:"badge-progress",delivered:"badge-delivered",complete:"badge-complete"};const l={submitted:"Submitted",review:"In Review",progress:"In Progress",delivered:"Delivered",complete:"Complete"};return'<span class="badge '+( m[s]||"badge-submitted")+'">'+( l[s]||"Submitted")+'</span>';}
+function render(){
+  const m=document.getElementById("main");
+  const ht=document.getElementById("header-town");
+  if(state.view==="landing"){ht.textContent="Request Portal";m.innerHTML=renderLanding();}
+  else if(state.view==="town"){ht.textContent=state.town?.name||"";m.innerHTML=renderTown();}
+  else if(state.view==="pin"){ht.textContent="Dashboard";m.innerHTML=renderPin();}
+  else if(state.view==="dash"){ht.textContent="Tanya's Dashboard";m.innerHTML=renderDash();loadDash();}
+  else if(state.view==="success"){ht.textContent=state.town?.name||"";m.innerHTML=renderSuccess();}
+  if(state.view==="town"&&state.tab==="status")loadStatusList();
+}
+function renderLanding(){
+  const cards=TOWNS.map(t=>'<div class="town-card" onclick="selectTown(\''+t.id+'\')"><div class="town-card-name">'+t.name+'</div><div class="town-card-state">'+t.state+'</div></div>').join("");
+  return'<div class="landing"><h1>Submit a request</h1><p>Select your town to get started</p><div class="town-grid">'+cards+'</div><span class="dash-link" onclick="goDash()">Tanya\'s dashboard</span></div>';
+}
+function renderTown(){return state.tab==="submit"?renderSubmit():renderStatusView();}
+function renderSubmit(){
+  const tabs='<div class="tabs"><button class="tab active" onclick="setTab(\'submit\')">New request</button><button class="tab" onclick="setTab(\'status\')">My requests</button></div>';
+  if(!state.selType){
+    const cats=[...new Set(TYPES.map(t=>t.cat))];
+    let html="";
+    cats.forEach(cat=>{
+      html+='<p class="section-label" style="margin-top:1rem">'+cat+'</p><div class="type-grid">';
+      TYPES.filter(t=>t.cat===cat).forEach(t=>{html+='<button class="type-btn" onclick="selectType(\''+t.id+'\')"><span class="type-btn-label">'+t.label+'</span><span class="type-btn-cat">'+t.cat+'</span></button>';});
+      html+="</div>";
+    });
+    return tabs+html;
+  }
+  const type=TYPES.find(t=>t.id===state.selType);
+  const fields=FIELDS[state.selType]||[];
+  const lw=["describe","description","text","language","information","responsibilities","step","accomplishment","criteria","update","priorities","details","summary","background"];
+  const fh=fields.map((f,i)=>{
+    const id="f"+i;const val=(state.form[id]||"").replace(/"/g,"&quot;");
+    const isL=lw.some(w=>f.toLowerCase().includes(w));
+    const cls=isL?"field form-full":"field";
+    if(isL)return'<div class="'+cls+'"><label>'+f+'</label><textarea id="'+id+'" oninput="setForm(\''+id+'\',this.value)">'+(state.form[id]||"")+'</textarea></div>';
+    return'<div class="'+cls+'"><label>'+f+'</label><input type="text" id="'+id+'" value="'+val+'" oninput="setForm(\''+id+'\',this.value)"></div>';
+  }).join("");
+  const uh=[["low","Low"],["normal","Normal"],["high","High"],["urgent","Urgent"]].map(([v,l])=>'<div class="urgency-opt'+(state.urgency===v?" sel-"+v:"")+'" onclick="setUrgency(\''+v+'\')">'+l+'</div>').join("");
+  return tabs+'<button class="back-btn" onclick="backToTypes()">&#8592; Back</button><p class="section-label">'+type.cat+' &mdash; '+type.label+'</p><div class="form-grid"><div class="field"><label>Your department</label><input type="text" id="department" value="'+(state.form.department||"").replace(/"/g,"&quot;")+'" oninput="setForm(\'department\',this.value)" placeholder="e.g. Highway Department"></div><div class="field"><label>Preferred delivery date</label><input type="date" id="deadline" value="'+(state.form.deadline||"")+'" oninput="setForm(\'deadline\',this.value)"></div>'+fh+'<div class="field form-full"><label>Urgency</label><div class="urgency-row">'+uh+'</div></div><div class="field form-full"><label>Additional notes for Tanya</label><textarea id="notes" oninput="setForm(\'notes\',this.value)">'+(state.form.notes||"")+'</textarea></div></div><button class="submit-btn" onclick="submitRequest()">Submit request</button>';
+}
+function renderStatusView(){
+  return'<div class="tabs"><button class="tab" onclick="setTab(\'submit\')">New request</button><button class="tab active" onclick="setTab(\'status\')">My requests</button></div><div id="status-list"><div class="empty">Loading...</div></div>';
+}
+function loadStatusList(){
+  const all=loadReqs().filter(r=>r.townId===state.town?.id).sort((a,b)=>new Date(b.submittedAt)-new Date(a.submittedAt));
+  const el=document.getElementById("status-list");if(!el)return;
+  if(!all.length){el.innerHTML='<div class="empty">No requests yet.</div>';return;}
+  el.innerHTML=all.map(r=>'<div class="req-card"><div class="req-card-top"><div><div class="req-card-title">'+(TYPES.find(t=>t.id===r.type)?.label||r.type)+'</div><div class="req-card-meta">'+r.id+' &middot; '+fmtDate(r.submittedAt)+' &middot; '+(r.department||"No department")+'</div></div>'+badge(r.status)+'</div>'+(r.tanyaNotes?'<div class="req-card-note"><strong style="font-size:12px">Note from Tanya:</strong><br>'+r.tanyaNotes+'</div>':'')+'</div>').join("");
+}
+function renderPin(){return'<div class="pin-wrap"><h2>Dashboard access</h2><p>Enter your PIN to continue</p><input type="password" class="pin-input" id="pin-input" maxlength="4" placeholder="&bull;&bull;&bull;&bull;" oninput="checkPin(this.value)"><div class="pin-err" id="pin-err"></div></div>';}
+function renderDash(){
+  const isR=state.dashTab==="requests";
+  return'<div><button class="back-btn" onclick="state.view=\'landing\';render()">&#8592; Back</button><div class="tabs" style="max-width:320px"><button class="tab'+(isR?" active":"")+'" onclick="setDashTab(\'requests\')">Requests</button><button class="tab'+(!isR?" active":"")+'" onclick="setDashTab(\'towns\')">Towns &amp; Checklist</button></div><div id="dash-content"></div></div>';
+}
+function loadDash(){if(state.dashTab==="requests")loadReqTab();else loadTownsTab();}
+function loadReqTab(){
+  const el=document.getElementById("dash-content");if(!el)return;
+  const all=loadReqs();
+  const counts={all:all.length,submitted:all.filter(r=>r.status==="submitted").length,review:all.filter(r=>r.status==="review").length,progress:all.filter(r=>r.status==="progress").length,delivered:all.filter(r=>r.status==="delivered").length,complete:all.filter(r=>r.status==="complete").length};
+  const filt=[["all","All"],["submitted","Submitted"],["review","In Review"],["progress","In Progress"],["delivered","Delivered"],["complete","Complete"]];
+  let filtered=state.dashFilter!=="all"?all.filter(r=>r.status===state.dashFilter):[...all];
+  filtered.sort((a,b)=>new Date(b.submittedAt)-new Date(a.submittedAt));
+  el.innerHTML='<div class="dash-grid"><div class="dash-stat"><div class="dash-stat-num">'+counts.all+'</div><div class="dash-stat-label">Total requests</div></div><div class="dash-stat"><div class="dash-stat-num">'+(counts.submitted+counts.review)+'</div><div class="dash-stat-label">Needs attention</div></div><div class="dash-stat"><div class="dash-stat-num">'+counts.progress+'</div><div class="dash-stat-label">In progress</div></div><div class="dash-stat"><div class="dash-stat-num">'+(counts.delivered+counts.complete)+'</div><div class="dash-stat-label">Delivered</div></div></div><div class="dash-filter-row">'+filt.map(([v,l])=>'<button class="filter-btn'+(state.dashFilter===v?" active":"")+'" onclick="setFilter(\''+v+'\')">'+l+'</button>').join("")+'</div><div id="req-list">'+(filtered.length?filtered.map(r=>{
+    const tn=TYPES.find(t=>t.id===r.type)?.label||r.type;
+    const town=TOWNS.find(t=>t.id===r.townId);
+    const dl=r.details?Object.entries(r.details).filter(([k,v])=>v).slice(0,4).map(([k,v])=>'<strong>'+k+':</strong> '+v).join(" &middot; "):"";
+    const ns=state.dashNotes[r.id]??r.tanyaNotes??"";
+    const ub=r.urgency==="urgent"?'<span style="font-size:11px;background:#FCEBEB;color:#A32D2D;padding:2px 8px;border-radius:10px;font-weight:500">Urgent</span>':r.urgency==="high"?'<span style="font-size:11px;background:#FAEEDA;color:#854F0B;padding:2px 8px;border-radius:10px;font-weight:500">High</span>':"";
+    return'<div class="dash-req"><div class="dash-req-top"><div><div class="dash-req-title">'+tn+' '+ub+'</div><div class="dash-req-meta">'+r.id+' &middot; '+(town?.name||r.townId)+' &middot; '+(r.department||"—")+' &middot; '+fmtDate(r.submittedAt)+(r.deadline?" &middot; Due "+fmtDate(r.deadline):"")+' </div></div><select class="status-select" onchange="chgStatus(\''+r.id+'\',this.value)"><option value="submitted"'+(r.status==="submitted"?" selected":"")+'>Submitted</option><option value="review"'+(r.status==="review"?" selected":"")+'>In Review</option><option value="progress"'+(r.status==="progress"?" selected":"")+'>In Progress</option><option value="delivered"'+(r.status==="delivered"?" selected":"")+'>Delivered</option><option value="complete"'+(r.status==="complete"?" selected":"")+'>Complete</option></select></div>'+(dl?'<div class="dash-req-body">'+dl+'</div>':"")+(r.notes?'<div style="font-size:12px;color:var(--muted);margin-bottom:6px"><em>Note from town: '+r.notes+'</em></div>':'')+'<textarea class="notes-area" placeholder="Add a note for the town..." onblur="svNotes(\''+r.id+'\',this.value)">'+ns+'</textarea></div>';
+  }).join(""):'<div class="empty">No requests match this filter.</div>')+'</div>';
+}
+function loadTownsTab(){if(state.checklistTown)renderCLTown(state.checklistTown);else renderTownsList();}
+function renderTownsList(){
+  const el=document.getElementById("dash-content");if(!el)return;
+  const rows=TOWNS.map(t=>{
+    const p=townProg(t.id);
+    const open=loadReqs().filter(r=>r.townId===t.id&&(r.status==="submitted"||r.status==="review")).length;
+    return'<div class="town-row" onclick="openCL(\''+t.id+'\')"><div class="town-row-left"><h3>'+t.name+'</h3><p>'+t.state+(t.contact?" &middot; "+t.contact:"")+(open>0?' &middot; <span style="color:#854F0B;font-weight:500">'+open+' open request'+(open>1?"s":"")+'</span>':'')+'</p></div><div class="town-row-right"><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:'+p.pct+'%"></div></div><div class="progress-pct">'+p.pct+'%</div><div style="font-size:16px;color:var(--muted)">&#8250;</div></div></div>';
+  }).join("");
+  el.innerHTML='<p style="font-size:13px;color:var(--muted);margin-bottom:1rem">Click a town to view and update its spin-up checklist.</p>'+rows;
+}
+function updateTownsList(){if(state.dashTab==="towns"&&!state.checklistTown)renderTownsList();}
+function renderCLTown(tid){
+  const el=document.getElementById("dash-content");if(!el)return;
+  const town=TOWNS.find(t=>t.id===tid);
+  const prog=townProg(tid);
+  const phases=PHASES.map(ph=>{
+    const done=ph.items.filter((_,i)=>isChecked(tid,ph.id,i)).length;
+    const col=state.collapsed[ph.id];
+    const items=ph.items.map(([text,sub],i)=>{
+      const chk=isChecked(tid,ph.id,i);
+      return'<div class="check-item"><div class="check-box'+(chk?" checked":"")+'" onclick="toggleCheck(\''+tid+'\',\''+ph.id+'\','+i+')">'+(chk?"&#10003;":"")+'</div><div style="flex:1"><div class="check-text'+(chk?" done":"")+'" >'+text+'</div>'+(sub?'<div class="check-sub">'+sub+'</div>':"")+'</div></div>';
+    }).join("");
+    return'<div class="phase-block'+(col?" phase-collapsed":"")+'"><div class="phase-header" onclick="togglePhase(\''+ph.id+'\')"><div class="phase-header-left"><span class="phase-num">'+ph.num+'</span><span class="phase-title">'+ph.title+'</span></div><span class="phase-count">'+done+" / "+ph.items.length+'</span></div><div class="phase-items">'+items+'</div></div>';
+  }).join("");
+  el.innerHTML='<div class="checklist-header"><button class="back-btn" style="margin:0" onclick="state.checklistTown=null;renderTownsList()">&#8592; All towns</button><h2>'+(town?.name||tid)+'</h2><span style="font-size:13px;color:var(--muted);margin-left:auto">'+prog.done+' of '+prog.total+' &nbsp;&middot;&nbsp; '+prog.pct+'%</span></div><div style="height:6px;background:#E8E5DF;border-radius:3px;margin-bottom:1.5rem;overflow:hidden"><div style="height:100%;width:'+prog.pct+'%;background:var(--green);border-radius:3px;transition:width .3s"></div></div>'+phases;
+}
+function togglePhase(pid){state.collapsed[pid]=!state.collapsed[pid];renderCLTown(state.checklistTown);}
+function openCL(tid){state.checklistTown=tid;renderCLTown(tid);}
+function renderSuccess(){
+  return'<div class="success-wrap"><div style="font-size:36px;margin-bottom:.75rem;color:var(--green)">&#10003;</div><h2>Request submitted</h2><p>We have received your request and will be in touch within 2-3 business days.</p><div class="success-id">'+state.submittedId+'</div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="submit-btn" style="width:auto;padding:10px 20px" onclick="state.tab=\'submit\';state.selType=null;state.form={};state.urgency=\'normal\';state.view=\'town\';render()">New request</button><button class="submit-btn" style="width:auto;padding:10px 20px;background:#E8E5DF;color:var(--text)" onclick="state.tab=\'status\';state.view=\'town\';render()">View my requests</button></div></div>';
+}
+function selectTown(id){state.town=TOWNS.find(t=>t.id===id);state.view="town";state.tab="submit";state.selType=null;state.form={};state.urgency="normal";render();}
+function setTab(t){state.tab=t;render();}
+function setDashTab(t){state.dashTab=t;state.checklistTown=null;render();}
+function selectType(id){state.selType=id;render();}
+function backToTypes(){state.selType=null;render();}
+function setForm(k,v){state.form[k]=v;}
+function setUrgency(u){state.urgency=u;render();}
+function submitRequest(){
+  if(!state.selType)return;
+  const fields=FIELDS[state.selType]||[];
+  const details={};fields.forEach((f,i)=>{const v=state.form["f"+i]||"";if(v)details[f]=v;});
+  const id=genId();
+  addReq({id,townId:state.town.id,type:state.selType,department:state.form.department||"",deadline:state.form.deadline||"",urgency:state.urgency,details,notes:state.form.notes||"",status:"submitted",submittedAt:new Date().toISOString(),updatedAt:new Date().toISOString(),tanyaNotes:""});
+  state.submittedId=id;state.view="success";render();
+}
+function goDash(){state.view="pin";render();}
+function checkPin(v){if(v.length===4){if(v===PIN){state.view="dash";state.dashTab="requests";render();}else{const el=document.getElementById("pin-err");if(el)el.textContent="Incorrect PIN. Try again.";}}}
+function chgStatus(id,s){updStatus(id,s);loadReqTab();}
+function svNotes(id,n){state.dashNotes[id]=n;updNotes(id,n);}
+function setFilter(f){state.dashFilter=f;loadReqTab();}
+const urlTown=new URLSearchParams(window.location.search).get("town");
+if(urlTown){const t=TOWNS.find(x=>x.id===urlTown);if(t){state.town=t;state.view="town";}}
+render();
+</script>
+</body>
+</html>

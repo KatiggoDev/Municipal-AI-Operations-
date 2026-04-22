@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Municipal AI Operations · Municipal AI Operations</title>
+  <meta name="description" content="A dedicated AI communications system built specifically for the Town of Sunapee, NH. See what your town could look like with professional, consistent communications.">
+  <link rel="canonical" href="https://sunapee-demo.netlify.app">
+  <meta property="og:title" content="Municipal AI Operations · Municipal AI Operations">
+  <meta property="og:description" content="Professional AI operations for small New Hampshire towns. Built for municipal budgets.">
+  <meta property="og:url" content="https://sunapee-demo.netlify.app">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #1B3A5C;
+      --navy-deep: #0F2236;
+      --green: #2E7D4F;
+      --green-light: #3A9460;
+      --gold: #C8922A;
+      --cream: #F7F5F0;
+      --bone: #EDE9E1;
+      --dark: #1A1A1A;
+      --muted: #6B6560;
+      --border: #D5D0C8;
+      --white: #FFFFFF;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(27, 58, 92, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 0 40px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      color: var(--white);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-brand span { color: var(--gold); }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--white); }
+
+    .nav-cta {
+      background: var(--gold) !important;
+      color: var(--white) !important;
+      padding: 8px 20px !important;
+      border-radius: 2px !important;
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      background: var(--navy-deep);
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 120px 40px 80px;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 70% 50%, rgba(46,125,79,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 20% 80%, rgba(200,146,42,0.08) 0%, transparent 60%);
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .hero-inner {
+      position: relative;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(200,146,42,0.15);
+      border: 1px solid rgba(200,146,42,0.3);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 2px;
+      margin-bottom: 32px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .hero-tag::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    .hero-h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(42px, 6vw, 76px);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+
+    .hero-h1 em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .hero-sub {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 400;
+      color: rgba(255,255,255,0.85);
+      margin-bottom: 32px;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    .hero-desc {
+      font-size: 18px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.7);
+      max-width: 580px;
+      line-height: 1.7;
+      margin-bottom: 48px;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: var(--white);
+      padding: 16px 32px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      letter-spacing: 0.02em;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .btn-primary:hover { background: var(--green-light); transform: translateY(-1px); }
+
+    .btn-ghost {
+      background: transparent;
+      color: rgba(255,255,255,0.8);
+      padding: 16px 32px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 2px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.5); color: var(--white); }
+
+    .hero-stat-row {
+      display: flex;
+      gap: 48px;
+      margin-top: 80px;
+      padding-top: 48px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      animation: fadeUp 0.6s 0.5s ease both;
+      flex-wrap: wrap;
+    }
+
+    .hero-stat strong {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .hero-stat span {
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      font-weight: 400;
+    }
+
+    /* SECTIONS */
+    section { padding: 100px 40px; }
+
+    .section-inner { max-width: 1100px; margin: 0 auto; }
+
+    .section-tag {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .section-h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+
+    .section-h2 em {
+      font-style: italic;
+      color: var(--green);
+    }
+
+    .section-lead {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 640px;
+      line-height: 1.7;
+      margin-bottom: 60px;
+    }
+
+    /* PROBLEM */
+    .problem { background: var(--white); }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: start;
+    }
+
+    .problem-text p {
+      font-size: 17px;
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 20px;
+    }
+
+    .cost-comparison {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .cost-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cost-row:last-child { border-bottom: none; }
+
+    .cost-row.highlight {
+      background: var(--navy);
+    }
+
+    .cost-label { font-size: 14px; color: var(--muted); }
+    .cost-row.highlight .cost-label { color: rgba(255,255,255,0.7); }
+
+    .cost-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .cost-row.highlight .cost-value { color: var(--gold); }
+
+    .cost-header {
+      background: var(--navy);
+      padding: 16px 24px;
+    }
+
+    .cost-header span {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+    }
+
+    /* HOW IT WORKS */
+    .how { background: var(--cream); }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .step {
+      background: var(--white);
+      padding: 36px 28px;
+    }
+
+    .step-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--bone);
+      line-height: 1;
+      margin-bottom: 20px;
+    }
+
+    .step h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 12px;
+    }
+
+    .step p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* BEFORE AFTER */
+    .transform { background: var(--navy); padding: 100px 40px; }
+
+    .transform .section-h2 { color: var(--white); }
+    .transform .section-lead { color: rgba(255,255,255,0.85); }
+    .transform .section-tag { color: var(--gold); }
+
+    .ba-grid {
+      display: grid;
+      gap: 2px;
+    }
+
+    .ba-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+
+    .ba-cell {
+      padding: 28px 32px;
+    }
+
+    .ba-cell.before {
+      background: rgba(255,255,255,0.04);
+      border-left: 3px solid rgba(153,27,27,0.4);
+    }
+
+    .ba-cell.after {
+      background: rgba(46,125,79,0.12);
+      border-left: 3px solid var(--green);
+    }
+
+    .ba-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .ba-cell.before .ba-label { color: rgba(255,100,100,0.7); }
+    .ba-cell.after .ba-label { color: var(--green-light); }
+
+    .ba-cell p {
+      font-size: 15px;
+      line-height: 1.7;
+      font-style: italic;
+    }
+
+    .ba-cell.before p { color: rgba(255,255,255,0.5); }
+    .ba-cell.after p { color: rgba(255,255,255,0.85); }
+
+    /* TOOLS */
+    .tools { background: var(--white); }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .tool-card {
+      background: var(--white);
+      padding: 32px 28px;
+      border-left: 3px solid transparent;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .tool-card:hover {
+      border-left-color: var(--green);
+      background: var(--cream);
+    }
+
+    .tool-icon {
+      font-size: 28px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .tool-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .tool-problem {
+      font-size: 13px;
+      color: rgba(153,27,27,0.8);
+      margin-bottom: 10px;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .tool-solution {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .tools-more {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .tools-more a {
+      color: var(--green);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* PRIVACY */
+    .privacy { background: var(--cream); }
+
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: start;
+    }
+
+    .privacy-points {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .privacy-point {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .privacy-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+      margin-top: 7px;
+    }
+
+    .privacy-point p {
+      font-size: 16px;
+      color: var(--dark);
+      line-height: 1.6;
+    }
+
+    .privacy-callout {
+      background: var(--navy);
+      color: var(--white);
+      padding: 40px;
+      border-radius: 4px;
+    }
+
+    .privacy-callout .label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .privacy-callout p {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 400;
+      font-style: italic;
+      line-height: 1.6;
+      color: rgba(255,255,255,0.9);
+    }
+
+    /* PRICING */
+    .pricing { background: var(--white); }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: start;
+    }
+
+    .pricing-card {
+      background: var(--navy);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .pricing-top {
+      padding: 48px 40px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .pricing-amount {
+      font-family: 'Playfair Display', serif;
+      font-size: 72px;
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    .pricing-period {
+      font-size: 16px;
+      color: rgba(255,255,255,0.5);
+      margin-top: 8px;
+    }
+
+    .pricing-tag {
+      display: inline-block;
+      background: rgba(200,146,42,0.2);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 6px 14px;
+      border-radius: 2px;
+      margin-top: 20px;
+    }
+
+    .pricing-bottom {
+      padding: 32px 40px;
+    }
+
+    .pricing-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .pricing-item:last-child { border-bottom: none; }
+
+    .pricing-check {
+      color: var(--green-light);
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .pricing-item span {
+      font-size: 14px;
+      color: rgba(255,255,255,0.75);
+      line-height: 1.5;
+    }
+
+    .pricing-details h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 24px;
+    }
+
+    .pricing-detail-item {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pricing-detail-item:last-child { border-bottom: none; }
+
+    .pricing-detail-item h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .pricing-detail-item p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* TIMELINE */
+    .timeline { background: var(--cream); }
+
+    .timeline-items {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .timeline-item {
+      background: var(--white);
+      padding: 32px 24px;
+    }
+
+    .timeline-period {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .timeline-item h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .timeline-item p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .timeline-note {
+      font-size: 13px;
+      color: var(--muted);
+      font-style: italic;
+      text-align: center;
+    }
+
+    /* ABOUT */
+    .about { background: var(--navy); padding: 100px 40px; }
+
+    .about .section-h2 { color: var(--white); }
+    .about .section-tag { color: var(--gold); }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .about-text p {
+      font-size: 17px;
+      color: rgba(255,255,255,0.7);
+      line-height: 1.8;
+      margin-bottom: 20px;
+    }
+
+    .about-credentials {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .credential {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 4px;
+      padding: 24px;
+    }
+
+    .credential h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .credential p {
+      font-size: 14px;
+      color: rgba(255,255,255,0.85);
+      line-height: 1.6;
+    }
+
+    /* CTA */
+    .cta-section {
+      background: var(--green);
+      padding: 100px 40px;
+      text-align: center;
+    }
+
+    .cta-section .section-h2 {
+      color: var(--white);
+      margin-bottom: 16px;
+    }
+
+    .cta-section p {
+      font-size: 18px;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 40px;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .cta-section .btn-primary {
+      background: var(--white);
+      color: var(--green);
+      font-size: 16px;
+      padding: 18px 40px;
+    }
+
+    .cta-section .btn-primary:hover {
+      background: var(--cream);
+    }
+
+    .cta-contact {
+      margin-top: 24px;
+      font-size: 14px;
+      color: rgba(255,255,255,0.85);
+    }
+
+    .cta-contact a {
+      color: #FFFFFF;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-underline-offset: 3px;
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--navy-deep);
+      padding: 40px;
+      text-align: center;
+    }
+
+    footer p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.3);
+    }
+
+    footer strong { color: rgba(255,255,255,0.85); }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      section { padding: 64px 20px; }
+      .hero { padding: 100px 20px 64px; }
+      .problem-grid, .privacy-grid, .pricing-grid, .about-grid { grid-template-columns: 1fr; gap: 40px; }
+      .steps, .tools-grid, .timeline-items { grid-template-columns: 1fr; }
+      .ba-row { grid-template-columns: 1fr; }
+      .hero-stat-row { gap: 32px; }
+    }
+
+    /* PORTAL DEMO */
+
+    .portal-frame {
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 32px 80px rgba(0,0,0,0.4);
+      margin-top: 48px;
+    }
+
+    .portal-header {
+      background: var(--navy);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--green);
+    }
+
+    .portal-header-left { display: flex; align-items: center; gap: 14px; }
+
+    .portal-seal {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      border: 2px solid rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+
+    .portal-town {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px; font-weight: 700; color: var(--white);
+    }
+
+    .portal-tagline { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+    .portal-badge {
+      background: var(--green); color: var(--white);
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 5px 12px; border-radius: 2px;
+    }
+
+    .portal-body { background: #F7F6F3; padding: 28px; min-height: 300px; }
+
+    .portal-select-label {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #6B6560; margin-bottom: 14px;
+    }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px; margin-bottom: 28px;
+    }
+
+    .portal-type-card {
+      background: white; border: 1.5px solid #DDD9D0;
+      border-radius: 4px; padding: 16px 18px;
+      cursor: pointer; transition: all 0.15s ease;
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+
+    .portal-type-card:hover {
+      border-color: var(--navy);
+      box-shadow: 0 2px 12px rgba(27,58,92,0.1);
+      transform: translateY(-1px);
+    }
+
+    .portal-type-card.selected {
+      border-color: var(--navy); background: #EEF3F8;
+    }
+
+    .portal-type-icon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+    .portal-type-info h4 { font-size: 13px; font-weight: 600; color: #1A1A1A; margin-bottom: 3px; line-height: 1.3; }
+    .portal-type-info span { font-size: 11px; color: #6B6560; }
+
+    .portal-form { background: white; border: 1.5px solid #DDD9D0; border-radius: 4px; overflow: hidden; }
+    .portal-form-header { background: var(--navy); color: white; padding: 16px 22px; display: flex; align-items: center; gap: 10px; }
+    .portal-form-header h3 { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; }
+    .portal-form-header span { font-size: 11px; opacity: 0.6; margin-left: auto; }
+    .portal-form-fields { padding: 24px; }
+    .portal-field { margin-bottom: 18px; }
+    .portal-field label { display: block; font-size: 12px; font-weight: 600; color: #1A1A1A; margin-bottom: 5px; }
+    .portal-field input, .portal-field select, .portal-field textarea {
+      width: 100%; border: 1.5px solid #DDD9D0; border-radius: 3px;
+      padding: 9px 11px; font-family: 'DM Sans', sans-serif;
+      font-size: 13px; color: #1A1A1A; background: #F7F6F3;
+      transition: border-color 0.15s; outline: none;
+    }
+    .portal-field input:focus, .portal-field select:focus, .portal-field textarea:focus {
+      border-color: var(--navy); background: white;
+    }
+    .portal-field textarea { min-height: 80px; resize: vertical; line-height: 1.5; }
+
+    .portal-format-row { background: #F0F4F0; border-top: 1px solid #DDD9D0; padding: 16px 22px; }
+    .portal-format-row label { font-size: 12px; font-weight: 600; display: block; margin-bottom: 8px; }
+    .portal-format-options { display: flex; gap: 16px; flex-wrap: wrap; }
+    .portal-format-option { display: flex; align-items: center; gap: 5px; font-size: 12px; cursor: pointer; }
+    .portal-format-option input { width: auto; }
+
+    .portal-submit-row {
+      padding: 16px 22px; border-top: 1px solid #DDD9D0;
+      display: flex; align-items: center; gap: 14px; background: white;
+    }
+
+    .portal-btn-generate {
+      background: var(--navy); color: white; border: none;
+      padding: 11px 26px; font-family: 'DM Sans', sans-serif;
+      font-size: 13px; font-weight: 600; border-radius: 3px;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .portal-btn-generate:hover { background: #0F2236; }
+    .portal-btn-generate:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .portal-btn-back {
+      background: transparent; color: #6B6560; border: none;
+      font-family: 'DM Sans', sans-serif; font-size: 12px;
+      cursor: pointer; padding: 8px 0;
+    }
+
+    .portal-loading {
+      display: flex; align-items: center; gap: 10px;
+      padding: 28px 22px; color: #6B6560; font-size: 13px;
+    }
+
+    .portal-spinner {
+      width: 18px; height: 18px; border: 2px solid #DDD9D0;
+      border-top-color: var(--navy); border-radius: 50%;
+      animation: spin 0.8s linear infinite; flex-shrink: 0;
+    }
+
+    .portal-output { background: white; border: 1.5px solid #DDD9D0; border-radius: 4px; overflow: hidden; margin-top: 16px; }
+    .portal-output-header {
+      background: var(--green); color: white;
+      padding: 14px 22px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .portal-output-header h4 { font-family: 'Playfair Display', serif; font-size: 14px; }
+    .portal-btn-copy {
+      background: rgba(255,255,255,0.2); color: white;
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 6px 14px; border-radius: 3px;
+      font-size: 12px; font-family: 'DM Sans', sans-serif;
+      cursor: pointer; font-weight: 500;
+    }
+    .portal-output-body { padding: 24px; font-size: 14px; line-height: 1.75; color: #1A1A1A; white-space: pre-wrap; }
+    .portal-output-actions { border-top: 1px solid #DDD9D0; padding: 14px 22px; display: flex; gap: 10px; background: #FAFAF8; }
+    .portal-btn-new {
+      background: var(--green); color: white; border: none;
+      padding: 9px 20px; border-radius: 3px;
+      font-family: 'DM Sans', sans-serif; font-size: 12px;
+      font-weight: 600; cursor: pointer;
+    }
+
+    .portal-prompt-toggle {
+      background: transparent; border: 1.5px solid #DDD9D0;
+      color: #6B6560; padding: 9px 16px; border-radius: 3px;
+      font-family: 'DM Sans', sans-serif; font-size: 12px; cursor: pointer;
+    }
+
+    .portal-prompt-panel {
+      background: #1A1A2E; border-top: 1px solid #333;
+      padding: 20px; font-family: monospace; font-size: 11px;
+      color: #A8B4C8; line-height: 1.7; white-space: pre-wrap;
+      max-height: 280px; overflow-y: auto;
+    }
+
+    .portal-prompt-label {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--green); margin-bottom: 10px;
+    }
+
+    .portal-footer-bar {
+      background: var(--navy-deep); color: rgba(255,255,255,0.35);
+      font-size: 11px; padding: 12px 28px; text-align: center;
+    }
+
+    .portal-footer-bar a { color: rgba(255,255,255,0.5); text-decoration: none; }
+
+    @media (max-width: 768px) {
+      .portal-grid { grid-template-columns: 1fr; }
+      .portal-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-brand">Municipal AI Operations  ·  Municipal AI Operations</div>
+    <ul class="nav-links">
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#tools">Tools</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact" class="nav-cta">Get Started</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-inner">
+      <div class="hero-tag">Built specifically for the Town of Sunapee, NH</div>
+      <h1 class="hero-h1">Professional AI Operations<br>for <em>Sunapee</em></h1>
+      <p class="hero-sub">Lake Sunapee · Mount Sunapee · Four Seasons</p>
+      <p class="hero-desc">Sunapee deserves communications that sound like Sunapee. This service delivers them — built around your voice, your departments, and your community — without a new hire or long-term contract.</p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn-primary">Schedule a Conversation</a>
+        <a href="#how" class="btn-ghost">See How It Works</a>
+      </div>
+      <div class="hero-stat-row">
+        <div class="hero-stat">
+          <strong>$2,500</strong>
+          <span>per month, flat rate</span>
+        </div>
+        <div class="hero-stat">
+          <strong>2–3 days</strong>
+          <span>delivery on every request</span>
+        </div>
+        <div class="hero-stat">
+          <strong>30 days</strong>
+          <span>notice to pause or cancel</span>
+        </div>
+        <div class="hero-stat">
+          <strong>100%</strong>
+          <span>private — your data stays yours</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="problem">
+    <div class="section-inner">
+      <div class="problem-grid">
+        <div class="problem-text">
+          <span class="section-tag">The situation you are already living with</span>
+          <h2 class="section-h2">Sunapee is running lean.<br><em>Communications shouldn't show it.</em></h2>
+          <p>With a population of around 3,400 and lean staffing across departments, Sunapee faces the same challenge every small NH town does — the communications work is real, the capacity is not. Notices go out in a hurry. The Highway Department sounds nothing like the Library. The Selectboard meeting notice is a date and a time with no context for residents.</p>
+          <p>Hiring a full-time communications person costs $55,000 to $75,000 a year before benefits. A PR retainer runs $3,000 to $6,000 a month. Neither fits Sunapee's budget — and neither comes with the institutional knowledge of a town that calls itself "Lake of the Wild Goose."</p>
+          <p>This service was built for exactly this situation. Sunapee's voice, Sunapee's departments, Sunapee's standards — running on a subscription your budget can actually support.</p>
+        </div>
+        <div>
+          <div class="cost-comparison">
+            <div class="cost-header"><span>What communications capacity costs</span></div>
+            <div class="cost-row">
+              <span class="cost-label">Full-time hire (salary alone)</span>
+              <span class="cost-value">$55K–$75K/yr</span>
+            </div>
+            <div class="cost-row">
+              <span class="cost-label">PR or comms retainer</span>
+              <span class="cost-value">$3K–$6K/mo</span>
+            </div>
+            <div class="cost-row">
+              <span class="cost-label">Branding agency (one-time)</span>
+              <span class="cost-value">$15K–$30K</span>
+            </div>
+            <div class="cost-row highlight">
+              <span class="cost-label">This service — everything included</span>
+              <span class="cost-value">$2,500/mo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how" id="how">
+    <div class="section-inner">
+      <span class="section-tag">How it works</span>
+      <h2 class="section-h2">Simple for your staff.<br><em>No AI knowledge required.</em></h2>
+      <p class="section-lead">Your department heads fill out a form. They answer questions they already know the answers to. Professional communications come back — in real time for routine requests, within 2-3 business days for larger projects.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h3>One Onboarding Meeting</h3>
+          <p>One hour. I learn your town — your voice, your departments, your political sensitivities, your calendar. Everything captured goes into your dedicated private workspace. That single meeting replaces every future meeting.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h3>Your Brand & Voice Guidelines</h3>
+          <p>Built in the first week. A formal document defining exactly how your town communicates — tone, terminology, department names, what to avoid. Every piece of work is checked against it before it reaches you.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h3>Real-Time Tools Go Live</h3>
+          <p>Your town gets a private communications app. Department heads pick the request type, fill in the facts, and get a finished on-brand communication in seconds. No writing. No AI knowledge. Just results.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <h3>You Own Everything</h3>
+          <p>Every deliverable includes the finished work and the full record of how it was built. Your workspace, your guidelines, your history. If you ever leave, it all transfers to you within five business days.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEFORE AFTER -->
+  <section class="transform">
+    <div class="section-inner">
+      <span class="section-tag">What changes for Sunapee</span>
+      <h2 class="section-h2" style="color:white;">Same information.<br><em style="color:var(--gold)">A completely different result.</em></h2>
+      <p class="section-lead">These are real Sunapee communication types — rewritten the way they would sound with brand and voice guidelines in place.</p>
+      <div class="ba-grid">
+        <div class="ba-row">
+          <div class="ba-cell before">
+            <span class="ba-label">Today</span>
+            <p>"Highway Department & Buildings and Grounds — Road Closure Notice. Main Street closed Tuesday for utility work. Use alternate routes."</p>
+          </div>
+          <div class="ba-cell after">
+            <span class="ba-label">With this service</span>
+            <p>"Heads up, Sunapee. Main Street will be closed on Tuesday, April 22 for utility work by the Highway Department. Please plan for alternate routes. Questions? Call (603) 763-2212."</p>
+          </div>
+        </div>
+        <div class="ba-row">
+          <div class="ba-cell before">
+            <span class="ba-label">Today</span>
+            <p>"4th of July Events. Parade 12 PM. Band 5–7 PM. Fireworks 9 PM." — posted the morning of.</p>
+          </div>
+          <div class="ba-cell after">
+            <span class="ba-label">With this service</span>
+            <p>"Celebrate the 4th in Sunapee. Join us at the Harbor for the annual parade at noon, live music at the Ben Mere Bandstand from 5 to 7 PM, and fireworks over Lake Sunapee at 9 PM. Free and open to everyone." — posted two weeks early.</p>
+          </div>
+        </div>
+        <div class="ba-row">
+          <div class="ba-cell before">
+            <span class="ba-label">Today</span>
+            <p>"Selectboard Meeting — Monday November 17 6:30–10:30 PM Town Office Meeting Room."</p>
+          </div>
+          <div class="ba-cell after">
+            <span class="ba-label">With this service</span>
+            <p>"The Selectboard meets Monday, November 17 at 6:30 PM at the Town Office. Key agenda items include the budget review and capital projects update. Public comment is welcome. Questions? Contact the Town Clerk at (603) 763-2449."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section class="tools" id="tools">
+    <div class="section-inner">
+      <span class="section-tag">What your town gets</span>
+      <h2 class="section-h2">A growing set of AI-powered tools<br><em>built specifically for Sunapee.</em></h2>
+      <p class="section-lead">Each tool is configured for Sunapee — your department names, your voice, your contact numbers. The Highway Department & Buildings and Grounds, the Fire Department & Emergency Medical Services, Recreation, Library, Planning Board — all of it built in.</p>
+      <div class="tools-grid">
+        <div class="tool-card">
+          <span class="tool-icon">🏛</span>
+          <h3>Communications Portal</h3>
+          <p class="tool-problem">Every department sounds different and nobody has time to write things properly.</p>
+          <p class="tool-solution">A private real-time app where any department head generates finished, on-brand communications in seconds — road closures, event announcements, meeting notices, alerts, and more.</p>
+        </div>
+        <div class="tool-card">
+          <span class="tool-icon">📋</span>
+          <h3>Brand & Voice Guidelines</h3>
+          <p class="tool-problem">No standard exists for how the town communicates across departments.</p>
+          <p class="tool-solution">A formal brand and voice document built for your town in week one. Every subsequent communication is checked against it. Consistency becomes automatic.</p>
+        </div>
+        <div class="tool-card">
+          <span class="tool-icon">🎨</span>
+          <h3>Graphic Generator</h3>
+          <p class="tool-problem">Communications go out without visuals or with inconsistent graphics.</p>
+          <p class="tool-solution">Alongside every written communication, a finished branded graphic — sized for Facebook, the website, or print — built in your town's colors and visual standards.</p>
+        </div>
+        <div class="tool-card">
+          <span class="tool-icon">📰</span>
+          <h3>Newsletter Builder</h3>
+          <p class="tool-problem">The newsletter takes hours to assemble and always goes out late.</p>
+          <p class="tool-solution">Department heads submit items throughout the month. A properly formatted newsletter draft is assembled and ready for your review at the start of each month.</p>
+        </div>
+        <div class="tool-card">
+          <span class="tool-icon">🔍</span>
+          <h3>Grant Opportunity Summarizer</h3>
+          <p class="tool-problem">Grant opportunities arrive as dense documents nobody has time to read.</p>
+          <p class="tool-solution">Paste the grant description. Receive a plain-language summary of eligibility, deadlines, match requirements, and whether your town qualifies — in minutes.</p>
+        </div>
+        <div class="tool-card">
+          <span class="tool-icon">✍️</span>
+          <h3>Grant Narrative Builder</h3>
+          <p class="tool-problem">Grant writing requires time and expertise your staff may not have.</p>
+          <p class="tool-solution">Submit your project details and the grant criteria. Receive a first-draft narrative ready for staff review and refinement within two business days.</p>
+        </div>
+        <div class="tool-card">
+          <span class="tool-icon">⚖️</span>
+          <h3>Ordinance Translator</h3>
+          <p class="tool-problem">Ordinance language is written for lawyers, not residents.</p>
+          <p class="tool-solution">Paste the ordinance text. Receive a plain-language resident summary that explains what it means, what it requires, and what the consequences are.</p>
+        </div>
+        <div class="tool-card">
+          <span class="tool-icon">💬</span>
+          <h3>Resident Inquiry Responder</h3>
+          <p class="tool-problem">Staff spends significant time drafting responses to the same categories of questions.</p>
+          <p class="tool-solution">Staff enters the resident's question and the relevant facts. A professional, on-brand response comes back ready to review and send.</p>
+        </div>
+        <div class="tool-card">
+          <span class="tool-icon">⚠️</span>
+          <h3>Emergency Communications</h3>
+          <p class="tool-problem">In an emergency, the last thing you need is to be writing from scratch.</p>
+          <p class="tool-solution">Input the situation and known facts. Receive a three-stage package — immediate alert, follow-up update, and all-clear notice — ready to send in sequence.</p>
+        </div>
+      </div>
+      <p class="tools-more">These are the foundation tools. The service grows with Sunapee &mdash; new apps added as needs evolve. <a href="https://portal-sunapee.municipalaioperations.com" target="_blank">See a live demo of the Communications Portal &rarr;</a></p>
+    </div>
+  </section>
+
+  <!-- PRIVACY -->
+  <section class="privacy">
+    <div class="section-inner">
+      <div class="privacy-grid">
+        <div>
+          <span class="section-tag">Your data. Your workspace. Your terms.</span>
+          <h2 class="section-h2">Built for public accountability.</h2>
+          <p class="section-lead">As a public entity, your residents can ask about how you use technology. Here is exactly how this works — no fine print.</p>
+          <div class="privacy-points">
+            <div class="privacy-point">
+              <div class="privacy-dot"></div>
+              <p>Sunapee gets a dedicated private AI workspace. Your information is never shared across clients.</p>
+            </div>
+            <div class="privacy-point">
+              <div class="privacy-dot"></div>
+              <p>Your data is never used to train AI models — guaranteed under Anthropic's commercial terms, not a toggle that can accidentally be switched on.</p>
+            </div>
+            <div class="privacy-point">
+              <div class="privacy-dot"></div>
+              <p>All work is conducted exclusively using Claude by Anthropic — with seven-day data retention at the API level.</p>
+            </div>
+            <div class="privacy-point">
+              <div class="privacy-dot"></div>
+              <p>Sunapee is the named beneficiary of the workspace from day one. If you end the service, full credentials and all work history transfer to you within five business days.</p>
+            </div>
+            <div class="privacy-point">
+              <div class="privacy-dot"></div>
+              <p>Town staff do not have access to the workspace during the engagement. All requests come through the project board — a deliberate security posture.</p>
+            </div>
+          </div>
+        </div>
+        <div class="privacy-callout">
+          <span class="label">The plain version</span>
+          <p>"Your constituent data, your internal documents, and your communications drafts stay in your workspace and go nowhere else. When you leave, you take everything with you."</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing" id="pricing">
+    <div class="section-inner">
+      <span class="section-tag">Pricing & terms</span>
+      <h2 class="section-h2">One flat rate.<br><em>No surprises.</em></h2>
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <div class="pricing-top">
+            <div class="pricing-amount">$2,500</div>
+            <div class="pricing-period">per month</div>
+            <div class="pricing-tag">Town of Sunapee, NH</div>
+          </div>
+          <div class="pricing-bottom">
+            <div class="pricing-item">
+              <span class="pricing-check">✓</span>
+              <span>Real-time communications app for all departments</span>
+            </div>
+            <div class="pricing-item">
+              <span class="pricing-check">✓</span>
+              <span>Brand and voice guidelines built in week one</span>
+            </div>
+            <div class="pricing-item">
+              <span class="pricing-check">✓</span>
+              <span>One-off projects delivered in 2–3 business days</span>
+            </div>
+            <div class="pricing-item">
+              <span class="pricing-check">✓</span>
+              <span>Every deliverable includes the work and the prompt history</span>
+            </div>
+            <div class="pricing-item">
+              <span class="pricing-check">✓</span>
+              <span>Dedicated private AI workspace — your data only</span>
+            </div>
+            <div class="pricing-item">
+              <span class="pricing-check">✓</span>
+              <span>Growing tool suite — new apps added as needs emerge</span>
+            </div>
+            <div class="pricing-item">
+              <span class="pricing-check">✓</span>
+              <span>No long-term contract. 30 days notice to pause or cancel.</span>
+            </div>
+          </div>
+        </div>
+        <div class="pricing-details">
+          <h3>How it works in practice</h3>
+          <div class="pricing-detail-item">
+            <h4>No meetings after onboarding</h4>
+            <p>All requests come through the project board. Your time is not spent on calls. Neither is mine.</p>
+          </div>
+          <div class="pricing-detail-item">
+            <h4>Pausing or canceling</h4>
+            <p>Billing runs on 30-day cycles. Whether you need to pause or cancel, simply provide 30 days written notice. If pausing, remaining days carry forward. If canceling, everything transfers to you within five business days.</p>
+          </div>
+          <div class="pricing-detail-item">
+            <h4>Timeline</h4>
+            <p>Most towns are fully operational within 60 to 90 days. Core tools are live and delivering value within the first two weeks. Timeline depends on town complexity and department engagement.</p>
+          </div>
+          <div class="pricing-detail-item">
+            <h4>What is not included</h4>
+            <p>Rush delivery, legal review of communications, or meetings beyond onboarding. Always consult town counsel on legal matters.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="timeline">
+    <div class="section-inner">
+      <span class="section-tag">Getting started</span>
+      <h2 class="section-h2">Delivering value<br><em>from week one.</em></h2>
+      <p class="section-lead">Your town is getting real work done while the infrastructure is being built in the background.</p>
+      <div class="timeline-items">
+        <div class="timeline-item">
+          <span class="timeline-period">Week 1</span>
+          <h3>Foundation</h3>
+          <p>Onboarding meeting. Workspace configured. Brand and voice guidelines delivered and ready for your review.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-period">Weeks 2–4</span>
+          <h3>Core Tools Live</h3>
+          <p>Communications Portal live and tested with real department submissions. First one-off projects delivered. Value is immediate.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-period">Weeks 5–8</span>
+          <h3>Full Build-Out</h3>
+          <p>Remaining priority tools live and tested. Edge cases resolved. System stable across all departments.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-period">Month 3+</span>
+          <h3>Steady State</h3>
+          <p>Tools run in real time independently. Your queue handles the larger strategic projects. New tools added as your needs grow.</p>
+        </div>
+      </div>
+      <p class="timeline-note">Timeline is an estimate. Actual timeline depends on town complexity and department engagement.</p>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="section-inner">
+      <div class="about-grid">
+        <div class="about-text">
+          <span class="section-tag">About Municipal AI Operations</span>
+          <h2 class="section-h2">Built for Sunapee.<br><em style="color:var(--gold)">Starting here.</em></h2>
+          <p>I am a senior marketing and GTM strategist with 20 years of experience in technology and business strategy, based in New Hampshire. I am also a daily practitioner of AI tools — not someone who learned about AI recently, but someone who has been building with it seriously for years.</p>
+          <p>I built this service specifically for small NH towns because the problem is real, the gap is significant, and the solution is now genuinely affordable. Sunapee is one of the first towns I am bringing this to — which means you get my full attention and a system built exactly to your needs.</p>
+          <p>I work with a small number of towns at a time. You are not handed off to junior staff. I already know Sunapee — the Harbor, the Riverwalk, the Selectboard meeting schedule, the Highway Department's full name. Your guidelines would be built from real Sunapee knowledge, not a generic template.</p>
+        </div>
+        <div class="about-credentials">
+          <div class="credential">
+            <h4>20+ years marketing & GTM strategy</h4>
+            <p>Senior operator who understands how organizations communicate — not a generalist VA with AI skills.</p>
+          </div>
+          <div class="credential">
+            <h4>Daily AI practitioner</h4>
+            <p>Using Claude and other AI tools seriously every day. The operator intelligence is what you are paying for.</p>
+          </div>
+          <div class="credential">
+            <h4>New Hampshire based</h4>
+            <p>Starting with NH towns because I understand the context, the scale, and the civic culture. Sunapee is one of the first — not a pilot, a priority.</p>
+          </div>
+          <div class="credential">
+            <h4>Small client roster — by design</h4>
+            <p>I limit the number of active towns so every client gets the attention the work requires.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section" id="contact">
+    <div class="section-inner">
+      <h2 class="section-h2">Let's talk about<br>Sunapee.</h2>
+      <p>This demo was built specifically for Sunapee. The portal above already runs in your town's voice. One conversation to see if it makes sense to move forward — no commitment required.</p>
+      <a href="mailto:tanya@municipalaioperations.com" class="btn-primary">Schedule a Conversation</a>
+      <p class="cta-contact">Or email directly at <a href="mailto:tanya@municipalaioperations.com">tanya@municipalaioperations.com</a></p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p><strong>Municipal AI Operations</strong> · Built for the Town of Sunapee, NH · <a href="https://www.searchtanya.com" style="color:rgba(255,255,255,0.4)">www.searchtanya.com</a></p>
+  </footer>
+
+
+  <script>
+    const TOWN_CONFIG = {
+      name: "Town of Sunapee",
+      state: "NH",
+      voiceGuidelines: `
+        Voice: Warm, clear, and community-focused. Sunapee is a four-season lakeside and mountain town.
+        Write for an eighth-grade reading level. Plain language always.
+        Always refer to the governing body as "the Selectboard." It meets on the first and third Mondays at 6:30 PM.
+        Refer to residents as "residents."
+        Highway department: "Highway Department & Buildings and Grounds" first reference, "the Highway Department" thereafter. Never DPW.
+        Fire department: "Fire Department & Emergency Medical Services" first reference, "the Fire Department" thereafter.
+        Never use jargon or bureaucratic language.
+        Always include a clear next step or contact when relevant.
+        Sunapee Harbor, Lake Sunapee, Mount Sunapee, the Riverwalk, and Coffin Park are community landmarks.
+        All emails use @sunapeenh.gov format. General contact: (603) 763-2212.
+      `
+    };
+</html>

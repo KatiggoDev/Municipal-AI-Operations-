@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Municipal AI Operations · Town Onboarding Intake</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #1B3A5C; --navy-deep: #0F2236; --green: #2E7D4F;
+      --gold: #C8922A; --cream: #F7F5F0; --bone: #EDE9E1;
+      --border: #D5D0C8; --text: #1A1A1A; --muted: #6B6560; --white: #FFFFFF;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); line-height: 1.6; }
+
+    .page-header { background: var(--navy); color: white; padding: 0; }
+    .page-header-inner { max-width: 780px; margin: 0 auto; padding: 40px 32px; }
+    .page-header .eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; display: block; }
+    .page-header h1 { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; margin-bottom: 10px; }
+    .page-header p { font-size: 15px; color: rgba(255,255,255,.65); max-width: 560px; line-height: 1.7; }
+
+    .progress-bar { background: rgba(255,255,255,.1); height: 4px; }
+    .progress-fill { height: 4px; background: var(--green); transition: width .4s ease; width: 0%; }
+
+    .form-wrap { max-width: 780px; margin: 0 auto; padding: 40px 32px 80px; }
+
+    .section-block { background: var(--white); border: 0.5px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 24px; }
+    .section-head { background: var(--navy); padding: 16px 24px; display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+    .section-num { font-size: 11px; font-weight: 600; letter-spacing: .12em; color: var(--gold); }
+    .section-title { font-size: 14px; font-weight: 500; color: white; flex: 1; }
+    .section-chevron { font-size: 14px; color: rgba(255,255,255,.5); transition: transform .2s; }
+    .section-head.open .section-chevron { transform: rotate(90deg); }
+    .section-body { padding: 24px; display: none; }
+    .section-body.open { display: block; }
+
+    .field { margin-bottom: 20px; }
+    .field label { display: block; font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 6px; line-height: 1.4; }
+    .field .hint { font-size: 12px; color: var(--muted); font-style: italic; margin-bottom: 6px; display: block; }
+    .field input[type=text],
+    .field input[type=email],
+    .field input[type=tel],
+    .field select,
+    .field textarea {
+      width: 100%; border: 1.5px solid var(--border); border-radius: 6px;
+      padding: 10px 12px; font-family: 'DM Sans', sans-serif; font-size: 14px;
+      color: var(--text); background: var(--cream); outline: none;
+      transition: border-color .15s, background .15s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--navy); background: var(--white);
+    }
+    .field textarea { min-height: 90px; resize: vertical; line-height: 1.6; }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field-row .field { margin-bottom: 0; }
+
+    .check-group { display: flex; flex-direction: column; gap: 10px; }
+    .check-opt { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+    .check-opt input[type=checkbox],
+    .check-opt input[type=radio] { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; accent-color: var(--green); }
+    .check-opt span { font-size: 14px; color: var(--text); line-height: 1.4; }
+
+    .field-group { background: var(--cream); border: 0.5px solid var(--border); border-radius: 6px; padding: 16px; margin-bottom: 20px; }
+    .field-group .group-label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; display: block; }
+
+    .submit-section { background: var(--white); border: 0.5px solid var(--border); border-radius: 8px; padding: 32px 24px; text-align: center; margin-bottom: 24px; }
+    .submit-section p { font-size: 14px; color: var(--muted); margin-bottom: 20px; max-width: 480px; margin-left: auto; margin-right: auto; }
+    .btn-submit { background: var(--green); color: white; border: none; padding: 14px 40px; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; transition: background .15s; }
+    .btn-submit:hover { background: #3A9460; }
+    .btn-submit:disabled { opacity: .6; cursor: not-allowed; }
+
+    .required { color: #A32D2D; margin-left: 2px; }
+
+    /* Success state */
+    .success-wrap { max-width: 780px; margin: 80px auto; padding: 0 32px; text-align: center; display: none; }
+    .success-icon { font-size: 48px; margin-bottom: 20px; }
+    .success-wrap h2 { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--navy); margin-bottom: 12px; }
+    .success-wrap p { font-size: 16px; color: var(--muted); max-width: 480px; margin: 0 auto; line-height: 1.7; }
+
+    @media (max-width: 600px) {
+      .page-header-inner, .form-wrap { padding: 28px 20px; }
+      .field-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <span class="eyebrow">Municipal AI Operations · Confidential</span>
+    <h1>Town Onboarding Intake</h1>
+    <p>Please complete all sections before your onboarding meeting. This information becomes the foundation for your town's brand and voice guidelines and Communications Portal configuration.</p>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+</div>
+
+<div class="form-wrap" id="form-wrap">
+
+  <form name="town-onboarding" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="intake-form">
+    <input type="hidden" name="form-name" value="town-onboarding">
+    <p style="display:none"><input name="bot-field"></p>
+
+    <!-- SECTION 1 -->
+    <div class="section-block">
+      <div class="section-head open" onclick="toggleSection(this)">
+        <span class="section-num">Section 1</span>
+        <span class="section-title">Basic Town Information</span>
+        <span class="section-chevron">&#8250;</span>
+      </div>
+      <div class="section-body open">
+        <div class="field"><label>Full official town name <span class="required">*</span></label><input type="text" name="town_name" required placeholder="e.g. Town of Sunapee"></div>
+        <div class="field-row">
+          <div class="field"><label>County</label><input type="text" name="county" placeholder="e.g. Sullivan County"></div>
+          <div class="field"><label>State</label><input type="text" name="state" placeholder="e.g. NH"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Population (approximate)</label><input type="text" name="population" placeholder="e.g. 3,400"></div>
+          <div class="field"><label>Town website URL</label><input type="text" name="website" placeholder="e.g. sunapeenh.gov"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>General phone number</label><input type="tel" name="phone" placeholder="e.g. (603) 763-2212"></div>
+          <div class="field"><label>Town office mailing address</label><input type="text" name="address" placeholder="e.g. 23 Edgemont Road, Sunapee NH 03782"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="section-block">
+      <div class="section-head" onclick="toggleSection(this)">
+        <span class="section-num">Section 2</span>
+        <span class="section-title">Key Contacts</span>
+        <span class="section-chevron">&#8250;</span>
+      </div>
+      <div class="section-body">
+        <div class="field-group">
+          <span class="group-label">Town administrator / manager</span>
+          <div class="field"><label>Name <span class="required">*</span></label><input type="text" name="admin_name" required placeholder="Full name"></div>
+          <div class="field-row">
+            <div class="field"><label>Email</label><input type="email" name="admin_email" placeholder="email@town.gov"></div>
+            <div class="field"><label>Phone</label><input type="tel" name="admin_phone" placeholder="(xxx) xxx-xxxx"></div>
+          </div>
+        </div>
+        <div class="field-group">
+          <span class="group-label">Town clerk</span>
+          <div class="field"><label>Name</label><input type="text" name="clerk_name" placeholder="Full name"></div>
+          <div class="field-row">
+            <div class="field"><label>Email</label><input type="email" name="clerk_email" placeholder="email@town.gov"></div>
+            <div class="field"><label>Phone</label><input type="tel" name="clerk_phone" placeholder="(xxx) xxx-xxxx"></div>
+          </div>
+        </div>
+        <div class="field-group">
+          <span class="group-label">Primary contact for this service (if different)</span>
+          <div class="field"><label>Name</label><input type="text" name="primary_name" placeholder="Full name"></div>
+          <div class="field-row">
+            <div class="field"><label>Email</label><input type="email" name="primary_email" placeholder="email@town.gov"></div>
+            <div class="field"><label>Phone</label><input type="tel" name="primary_phone" placeholder="(xxx) xxx-xxxx"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="section-block">
+      <div class="section-head" onclick="toggleSection(this)">
+        <span class="section-num">Section 3</span>
+        <span class="section-title">Governing Body</span>
+        <span class="section-chevron">&#8250;</span>
+      </div>
+      <div class="section-body">
+        <div class="field"><label>Name of governing body <span class="required">*</span></label><span class="hint">e.g. Selectboard, Town Council, Board of Selectmen</span><input type="text" name="governing_body" required placeholder="e.g. Selectboard"></div>
+        <div class="field-row">
+          <div class="field"><label>Number of members</label><input type="text" name="governing_body_members" placeholder="e.g. 3"></div>
+          <div class="field"><label>Regular meeting schedule</label><input type="text" name="meeting_schedule" placeholder="e.g. First and third Mondays at 6:30 PM"></div>
+        </div>
+        <div class="field"><label>Meeting location</label><input type="text" name="meeting_location" placeholder="e.g. Town Office Meeting Room, 23 Edgemont Road"></div>
+        <div class="field"><label>Public comment at regular meetings</label>
+          <div class="check-group" style="margin-top:8px">
+            <label class="check-opt"><input type="radio" name="public_comment" value="Yes - open to all residents"><span>Yes - open to all residents</span></label>
+            <label class="check-opt"><input type="radio" name="public_comment" value="Yes - written comment only"><span>Yes - written comment only</span></label>
+            <label class="check-opt"><input type="radio" name="public_comment" value="No public comment at regular meetings"><span>No public comment at regular meetings</span></label>
+            <label class="check-opt"><input type="radio" name="public_comment" value="Varies by meeting type"><span>Varies by meeting type</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4 -->
+    <div class="section-block">
+      <div class="section-head" onclick="toggleSection(this)">
+        <span class="section-num">Section 4</span>
+        <span class="section-title">Departments & Staff</span>
+        <span class="section-chevron">&#8250;</span>
+      </div>
+      <div class="section-body">
+        <div class="field"><label>List all departments that will use the Communications Portal <span class="required">*</span></label><span class="hint">Enter exact official names as they should appear in all communications - one per line</span><textarea name="departments" required placeholder="e.g.&#10;Highway Department &amp; Buildings and Grounds&#10;Fire Department &amp; Emergency Medical Services&#10;Police Department&#10;Recreation Department&#10;Sunapee Public Library&#10;Planning Board" rows="7"></textarea></div>
+        <div class="field"><label>Which department has the most frequent communications needs?</label><input type="text" name="busiest_dept" placeholder="e.g. Highway Department"></div>
+        <div class="field"><label>Are there any departments that should NOT use the portal?</label><input type="text" name="excluded_depts" placeholder="Optional"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 5 -->
+    <div class="section-block">
+      <div class="section-head" onclick="toggleSection(this)">
+        <span class="section-num">Section 5</span>
+        <span class="section-title">Terminology & Voice Standards</span>
+        <span class="section-chevron">&#8250;</span>
+      </div>
+      <div class="section-body">
+        <div class="field"><label>How do you refer to the people who live in your town? <span class="required">*</span></label>
+          <div class="check-group" style="margin-top:8px">
+            <label class="check-opt"><input type="radio" name="resident_term" value="Residents" required><span>Residents</span></label>
+            <label class="check-opt"><input type="radio" name="resident_term" value="Citizens"><span>Citizens</span></label>
+            <label class="check-opt"><input type="radio" name="resident_term" value="Community members"><span>Community members</span></label>
+          </div>
+        </div>
+        <div class="field"><label>If other, specify</label><input type="text" name="resident_term_other" placeholder="Optional"></div>
+        <div class="field"><label>Email format used by staff</label><span class="hint">e.g. firstname@townname.nh.gov or firstlast@townname.org</span><input type="text" name="email_format" placeholder="e.g. @sunapeenh.gov"></div>
+        <div class="field"><label>Terms or names that must always appear a specific way</label><span class="hint">e.g. specific department names, board titles, landmark names - exact spelling matters</span><textarea name="terminology_standards" placeholder="Optional" rows="3"></textarea></div>
+        <div class="field"><label>Words or phrases that should never appear in official communications</label><textarea name="banned_terms" placeholder="Optional" rows="3"></textarea></div>
+        <div class="field"><label>Describe your town's communication style in a few words</label><span class="hint">e.g. warm and neighborly, formal and precise, plain and direct</span><textarea name="voice_description" placeholder="e.g. Friendly, clear, and community-focused. We want residents to feel informed, not talked at." rows="3"></textarea></div>
+      </div>
+    </div>
+
+    <!-- SECTION 6 -->
+    <div class="section-block">
+      <div class="section-head" onclick="toggleSection(this)">
+        <span class="section-num">Section 6</span>
+        <span class="section-title">Digital Presence & Social Media</span>
+        <span class="section-chevron">&#8250;</span>
+      </div>
+      <div class="section-body">
+        <div class="field"><label>Active social media accounts (check all that apply)</label>
+          <div class="check-group" style="margin-top:8px">
+            <label class="check-opt"><input type="checkbox" name="social_facebook" value="Facebook"><span>Facebook</span></label>
+            <label class="check-opt"><input type="checkbox" name="social_instagram" value="Instagram"><span>Instagram</span></label>
+            <label class="check-opt"><input type="checkbox" name="social_nextdoor" value="Nextdoor"><span>Nextdoor</span></label>
+            <label class="check-opt"><input type="checkbox" name="social_twitter" value="X / Twitter"><span>X / Twitter</span></label>
+            <label class="check-opt"><input type="checkbox" name="social_youtube" value="YouTube"><span>YouTube</span></label>
+            <label class="check-opt"><input type="checkbox" name="social_none" value="No active social media"><span>No active social media accounts</span></label>
+          </div>
+        </div>
+        <div class="field"><label>If no social media - reason</label><span class="hint">e.g. public records law concerns, staffing, board policy decision</span><input type="text" name="no_social_reason" placeholder="Optional"></div>
+        <div class="field"><label>For active platforms - who manages posting and how often?</label><textarea name="social_management" placeholder="e.g. Town clerk manages Facebook, posts 2-3 times per week" rows="3"></textarea></div>
+        <div class="field"><label>Should the Communications Portal include social media output formats?</label>
+          <div class="check-group" style="margin-top:8px">
+            <label class="check-opt"><input type="radio" name="social_formats" value="Yes - include social formats for active platforms"><span>Yes - include social media formats for active platforms</span></label>
+            <label class="check-opt"><input type="radio" name="social_formats" value="No - website and email formats only"><span>No - website and email formats only</span></label>
+            <label class="check-opt"><input type="radio" name="social_formats" value="Not sure - advise me"><span>Not sure - advise me</span></label>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Website CMS or platform</label><span class="hint">e.g. CivicPlus, Municode, WordPress</span><input type="text" name="cms_platform" placeholder="e.g. CivicPlus"></div>
+          <div class="field"><label>Who manages the website?</label><input type="text" name="website_manager" placeholder="e.g. Town clerk"></div>
+        </div>
+        <div class="field"><label>Any constraints imposed by your website platform?</label><span class="hint">e.g. cannot remove social icons, limited page types, no custom HTML, CMS restrictions</span><textarea name="platform_constraints" placeholder="Optional" rows="3"></textarea></div>
+      </div>
+    </div>
+
+    <!-- SECTION 7 -->
+    <div class="section-block">
+      <div class="section-head" onclick="toggleSection(this)">
+        <span class="section-num">Section 7</span>
+        <span class="section-title">Brand & Visual Identity</span>
+        <span class="section-chevron">&#8250;</span>
+      </div>
+      <div class="section-body">
+        <div class="field"><label>Official brand colors</label>
+          <div class="check-group" style="margin-top:8px">
+            <label class="check-opt"><input type="radio" name="brand_colors" value="Yes - will provide"><span>Yes - I will provide hex codes or color samples</span></label>
+            <label class="check-opt"><input type="radio" name="brand_colors" value="No official colors"><span>No official colors</span></label>
+            <label class="check-opt"><input type="radio" name="brand_colors" value="Not sure"><span>Not sure</span></label>
+          </div>
+        </div>
+        <div class="field"><label>Color notes</label><input type="text" name="color_notes" placeholder="e.g. Navy blue and forest green - will email hex codes"></div>
+        <div class="field"><label>Official logo or seal</label>
+          <div class="check-group" style="margin-top:8px">
+            <label class="check-opt"><input type="radio" name="logo" value="Yes - will provide file"><span>Yes - I will provide the file</span></label>
+            <label class="check-opt"><input type="radio" name="logo" value="Yes - website only"><span>Yes - available on the website only</span></label>
+            <label class="check-opt"><input type="radio" name="logo" value="No official logo"><span>No official logo</span></label>
+          </div>
+        </div>
+        <div class="field"><label>Fonts used consistently in town materials</label><input type="text" name="fonts" placeholder="Optional - e.g. Times New Roman for formal documents"></div>
+        <div class="field"><label>What does good town communication look like to you?</label><span class="hint">Share a real example if you have one</span><textarea name="good_comms_example" placeholder="Optional" rows="3"></textarea></div>
+      </div>
+    </div>
+
+    <!-- SECTION 8 -->
+    <div class="section-block">
+      <div class="section-head" onclick="toggleSection(this)">
+        <span class="section-num">Section 8</span>
+        <span class="section-title">Political & Sensitivity Guidelines</span>
+        <span class="section-chevron">&#8250;</span>
+      </div>
+      <div class="section-body">
+        <div class="field"><label>Ongoing local controversies or political sensitivities</label><span class="hint">Confidential - for configuration purposes only, never referenced in deliverables</span><textarea name="sensitivities" placeholder="Optional - share anything that would help us serve your town better" rows="4"></textarea></div>
+        <div class="field"><label>Topics that should never appear without explicit approval</label><textarea name="restricted_topics" placeholder="Optional" rows="3"></textarea></div>
+        <div class="field"><label>Individuals, organizations, or businesses requiring special handling</label><textarea name="special_handling" placeholder="Optional" rows="3"></textarea></div>
+      </div>
+    </div>
+
+    <!-- SECTION 9 -->
+    <div class="section-block">
+      <div class="section-head" onclick="toggleSection(this)">
+        <span class="section-num">Section 9</span>
+        <span class="section-title">Communications Calendar</span>
+        <span class="section-chevron">&#8250;</span>
+      </div>
+      <div class="section-body">
+        <div class="field"><label>Busiest communications periods during the year</label><span class="hint">e.g. budget season, Town Meeting, summer events, tax season</span><textarea name="busy_periods" placeholder="e.g. Town Meeting in March, summer recreation in July-August, budget season October-November" rows="3"></textarea></div>
+        <div class="field"><label>Recurring annual communications produced every year</label><span class="hint">e.g. annual report, warrant articles, holiday notices, recreation schedule</span><textarea name="recurring_comms" placeholder="e.g. Annual Town Report, Warrant Articles, Town Meeting Notice, Recreation Summer Schedule" rows="3"></textarea></div>
+        <div class="field"><label>Upcoming deadlines or projects we should know about right away</label><textarea name="upcoming_deadlines" placeholder="Optional" rows="3"></textarea></div>
+      </div>
+    </div>
+
+    <!-- SECTION 11 -->
+    <div class="section-block">
+      <div class="section-head" onclick="toggleSection(this)">
+        <span class="section-num">Section 10</span>
+        <span class="section-title">Additional Notes</span>
+        <span class="section-chevron">&#8250;</span>
+      </div>
+      <div class="section-body">
+        <div class="field"><label>Anything else that would help us serve your town better</label><textarea name="additional_notes" placeholder="Share anything about your town, your staff, your communications history, or your goals for this service" rows="6"></textarea></div>
+      </div>
+    </div>
+
+    <!-- SUBMIT -->
+    <div class="submit-section">
+      <p>Your responses are sent securely to Tanya at Municipal AI Operations and will be used only to configure your town's communications service. This form is confidential.</p>
+      <button type="submit" class="btn-submit" id="submit-btn">Submit intake form</button>
+    </div>
+
+  </form>
+</div>
+
+<!-- SUCCESS STATE -->
+<div class="success-wrap" id="success">
+  <div class="success-icon">&#10003;</div>
+  <h2>Thank you - intake received.</h2>
+  <p>Tanya will review your responses before your onboarding meeting. If anything needs clarification she will be in touch at tanya@municipalaioperations.com.</p>
+</div>
+
+<script>
+function toggleSection(head) {
+  head.classList.toggle('open');
+  const body = head.nextElementSibling;
+  body.classList.toggle('open');
+  updateProgress();
+}
+
+function updateProgress() {
+  const form = document.getElementById('intake-form');
+  if (!form) return;
+  const required = form.querySelectorAll('[required]');
+  let filled = 0;
+  required.forEach(el => {
+    if (el.type === 'radio') {
+      const name = el.name;
+      if (form.querySelector(`input[name="${name}"]:checked`)) filled++;
+    } else if (el.value.trim()) {
+      filled++;
+    }
+  });
+  const pct = required.length ? Math.round((filled / required.length) * 100) : 0;
+  document.getElementById('progress').style.width = pct + '%';
+}
+
+// Open first section by default, auto-open next on scroll
+document.querySelectorAll('.field input, .field textarea, .field select').forEach(el => {
+  el.addEventListener('input', updateProgress);
+  el.addEventListener('change', updateProgress);
+});
+
+// Handle form submission
+document.getElementById('intake-form').addEventListener('submit', function(e) {
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.textContent = 'Submitting...';
+});
+
+// Netlify success redirect handling
+if (window.location.search.includes('success')) {
+  document.getElementById('form-wrap').style.display = 'none';
+  document.querySelector('.page-header').style.display = 'none';
+  document.getElementById('success').style.display = 'block';
+}
+</script>
+
+</body>
+</html>

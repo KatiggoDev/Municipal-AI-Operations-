@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- ============================================================
+    MUNICIPAL AI OPERATIONS - COMMUNICATIONS PORTAL TEMPLATE
+    www.municipalaioperations.com
+
+    HOW TO USE THIS TEMPLATE:
+    1. Copy this file and rename it portal.html (or index.html if standalone)
+    2. Fill in the TOWN CONFIG section below - that is all you need
+    3. Deploy to [townname].municipalaioperations.com/portal on Netlify
+       OR as its own subdomain: portal-[townname].municipalaioperations.com
+
+    TIME TO CONFIGURE: ~10 minutes per town
+    The voice guidelines are the most important thing to get right.
+    Pull from the town's brand and voice guidelines document.
+  ============================================================ -->
+
+  <!-- ============================================================
+    TOWN CONFIG - EDIT EVERYTHING IN THIS BLOCK
+  ============================================================ -->
+  <script>
+    const TOWN = {
+
+      // BASIC IDENTITY
+      name:     "Town of Sunapee",         // Full official name
+      state:    "NH",                       // Two-letter state
+      tagline:  "Lake Sunapee · Mount Sunapee · Four Seasons",
+
+      // CONTACT
+      phone:          "(603) 763-2212",     // Main town phone
+      clerkPhone:     "(603) 763-2449",     // Town clerk phone
+      emailFormat:    "@sunapeenh.gov",     // e.g. @sunapeenh.gov
+      recEmail:       "recreation@sunapeenh.gov",
+      address:        "23 Edgemont Road, Sunapee, NH 03782",
+
+      // COLORS
+      primaryColor:   "#1B3A5C",
+      accentColor:    "#2E7D4F",
+
+      // TERMINOLOGY - exact names as they must appear in all communications
+      governingBody:  "the Selectboard",
+      governingBodyMeeting: "first and third Mondays of the month at 6:30 PM",
+      residentTerm:   "residents",
+      highwayDept:    "Highway Department & Buildings and Grounds",
+      highwayDeptShort: "the Highway Department",
+      fireDept:       "Fire Department & Emergency Medical Services",
+      fireDeptShort:  "the Fire Department",
+      meetingRoom:    "Town Office Meeting Room, 23 Edgemont Road",
+
+      // LANDMARKS - used to bring local character into communications
+      // List the key places and features that define the town
+      landmarks: "Sunapee Harbor, Lake Sunapee, Mount Sunapee, the Riverwalk, Coffin Park, the Sugar River",
+
+      // VOICE GUIDELINES
+      // This is the most important config. Be specific.
+      // These instructions go directly into every AI prompt.
+      voiceGuidelines: `
+        Voice: Warm, clear, and community-focused. Sunapee is a four-season lakeside and mountain town.
+        Always write for an eighth-grade reading level. Plain language always.
+        Always refer to the governing body as "the Selectboard." It meets on the first and third Mondays of the month at 6:30 PM.
+        Always refer to residents as "residents" - never citizens or community members.
+        The highway department is formally "Highway Department & Buildings and Grounds" on first reference, "the Highway Department" thereafter. Never DPW.
+        The fire department is formally "Fire Department & Emergency Medical Services" on first reference, "the Fire Department" thereafter.
+        All email addresses use @sunapeenh.gov format.
+        General contact: (603) 763-2212. Town Clerk: (603) 763-2449. Recreation: recreation@sunapeenh.gov.
+        Key landmarks to reference naturally when relevant: Sunapee Harbor, Lake Sunapee, Mount Sunapee, the Riverwalk, Coffin Park.
+        Never use jargon or bureaucratic language.
+        Always include a clear next step or contact when relevant.
+        Output only the finished communication - no preamble, no meta-commentary.
+      `,
+
+      // DEPARTMENTS - list all departments that will use this portal
+      // These appear in the department dropdown on each form
+      departments: [
+        "Town Administrator",
+        "Selectboard",
+        "Highway Department & Buildings and Grounds",
+        "Fire Department & Emergency Medical Services",
+        "Police Department",
+        "Recreation Department",
+        "Sunapee Public Library",
+        "Planning Board",
+        "Conservation Commission",
+        "Town Clerk / Tax Collector",
+        "Health Department",
+        "Finance / Assessing",
+      ],
+
+    };
+  </script>
+  <!-- ============================================================
+    END TOWN CONFIG - DO NOT EDIT BELOW THIS LINE
+  ============================================================ -->
+
+  <title id="page-title">Communications Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #1B3A5C;
+      --accent: #2E7D4F;
+      --gold: #C8922A;
+      --cream: #F7F5F0;
+      --bone: #EDE9E1;
+      --dark: #1A1A1A;
+      --muted: #6B6560;
+      --border: #D5D0C8;
+      --white: #FFFFFF;
+      --success: #2D6A4F;
+      --red: #991B1B;
+    }
+
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--dark); min-height: 100vh; }
+
+    /* HEADER */
+    .header { background: var(--primary); color: white; padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; border-bottom: 4px solid var(--accent); }
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .header-seal { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .header-name { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; }
+    .header-tagline { font-size: 12px; opacity: 0.65; margin-top: 2px; }
+    .header-badge { background: var(--accent); color: white; font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 2px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    /* MAIN */
+    .main { max-width: 900px; margin: 0 auto; padding: 36px 24px; }
+
+    /* HOME SCREEN */
+    .home-intro { margin-bottom: 28px; }
+    .home-intro h2 { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 600; color: var(--primary); margin-bottom: 6px; }
+    .home-intro p { font-size: 15px; color: var(--muted); }
+
+    .cat-label { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 28px 0 12px; display: block; }
+    .cat-label:first-of-type { margin-top: 0; }
+
+    .type-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-bottom: 4px; }
+    .type-card { background: var(--white); border: 1.5px solid var(--border); border-radius: 6px; padding: 18px 20px; cursor: pointer; transition: all 0.15s; display: flex; align-items: flex-start; gap: 14px; border-left: 3px solid transparent; }
+    .type-card:hover { border-left-color: var(--accent); background: #F0F7F3; border-color: var(--border); border-left-color: var(--accent); }
+    .type-icon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+    .type-info h3 { font-size: 14px; font-weight: 600; color: var(--dark); margin-bottom: 3px; line-height: 1.3; }
+    .type-info span { font-size: 12px; color: var(--muted); }
+
+    /* FORM PANEL */
+    .form-panel { background: var(--white); border: 1.5px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .form-header { background: var(--primary); color: white; padding: 20px 28px; display: flex; align-items: center; gap: 14px; }
+    .form-header-icon { font-size: 24px; }
+    .form-header h2 { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; }
+    .form-header span { font-size: 12px; opacity: 0.65; margin-left: auto; }
+
+    .form-body { padding: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .field-full { grid-column: 1 / -1; }
+
+    .field label { display: block; font-size: 13px; font-weight: 600; color: var(--dark); margin-bottom: 6px; letter-spacing: 0.01em; }
+    .field input, .field select, .field textarea {
+      width: 100%; border: 1.5px solid var(--border); border-radius: 4px;
+      padding: 10px 12px; font-family: 'DM Sans', sans-serif; font-size: 14px;
+      color: var(--dark); background: var(--cream); outline: none; transition: border-color 0.15s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); background: var(--white); }
+    .field textarea { min-height: 90px; resize: vertical; line-height: 1.6; }
+
+    .format-bar { background: #F0F4F0; border-top: 1px solid var(--border); padding: 18px 28px; }
+    .format-bar label { font-size: 13px; font-weight: 600; color: var(--dark); display: block; margin-bottom: 10px; }
+    .format-options { display: flex; gap: 16px; flex-wrap: wrap; }
+    .format-opt { display: flex; align-items: center; gap: 7px; cursor: pointer; font-size: 13px; color: var(--dark); }
+    .format-opt input[type=radio] { width: auto; accent-color: var(--accent); }
+
+    .submit-row { padding: 20px 28px; border-top: 1px solid var(--border); background: var(--white); display: flex; align-items: center; gap: 16px; }
+    .btn-generate { background: var(--primary); color: white; border: none; padding: 13px 32px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; border-radius: 4px; cursor: pointer; transition: background 0.15s; letter-spacing: 0.02em; }
+    .btn-generate:hover { background: #0F2236; }
+    .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-back { background: transparent; border: none; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; padding: 0; }
+    .btn-back:hover { color: var(--dark); }
+
+    /* LOADING */
+    .loading { display: flex; align-items: center; gap: 14px; padding: 32px 28px; color: var(--muted); font-size: 14px; }
+    .spinner { width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; flex-shrink: 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* OUTPUT */
+    .output-panel { background: var(--white); border: 1.5px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .output-header { background: var(--success); color: white; padding: 18px 28px; display: flex; align-items: center; justify-content: space-between; }
+    .output-header h3 { font-family: 'Playfair Display', serif; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .btn-copy { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.35); padding: 7px 18px; border-radius: 3px; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; font-weight: 500; transition: background 0.15s; }
+    .btn-copy:hover { background: rgba(255,255,255,0.3); }
+    .output-body { padding: 28px; font-size: 15px; line-height: 1.8; color: var(--dark); white-space: pre-wrap; background: var(--white); }
+    .output-actions { border-top: 1px solid var(--border); padding: 18px 28px; display: flex; gap: 12px; background: var(--cream); }
+    .btn-new { background: var(--accent); color: white; border: none; padding: 10px 24px; border-radius: 4px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity 0.15s; }
+    .btn-new:hover { opacity: 0.9; }
+    .btn-prompt { background: transparent; border: 1.5px solid var(--border); color: var(--muted); padding: 10px 18px; border-radius: 4px; font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; }
+    .prompt-panel { background: #0F1B2D; padding: 24px 28px; font-family: monospace; font-size: 12px; color: #A8B4C8; line-height: 1.7; white-space: pre-wrap; max-height: 320px; overflow-y: auto; }
+    .prompt-label { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; display: block; }
+
+    /* ERROR */
+    .error-msg { background: #FEF2F2; border: 1px solid #FCA5A5; border-radius: 4px; padding: 14px 18px; color: var(--red); font-size: 13px; margin: 0 28px 20px; }
+
+    /* FOOTER */
+    .portal-footer { text-align: center; padding: 32px 24px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); margin-top: 40px; }
+    .portal-footer a { color: var(--muted); text-decoration: none; }
+
+    /* RESPONSIVE */
+    @media (max-width: 640px) {
+      .header { padding: 14px 20px; }
+      .main { padding: 24px 16px; }
+      .form-body { grid-template-columns: 1fr; }
+      .field-full { grid-column: 1; }
+      .type-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER - built from config -->
+  <div class="header">
+    <div class="header-left">
+      <div class="header-seal">🏛</div>
+      <div>
+        <div class="header-name" id="header-name"></div>
+        <div class="header-tagline" id="header-tagline"></div>
+      </div>
+    </div>
+    <div class="header-badge">Communications Portal</div>
+  </div>
+
+  <div class="main" id="main">
+    <!-- Content rendered by JS -->
+  </div>
+
+  <div class="portal-footer">
+    Powered by <a href="https://www.municipalaioperations.com">Municipal AI Operations</a>
+    &nbsp;&middot;&nbsp; <span id="footer-town"></span>
+    &nbsp;&middot;&nbsp; Private workspace
+  </div>
+
+  <!-- ============================================================
+    REQUEST TYPE DEFINITIONS
+    Add, remove, or edit request types here.
+    Each type has: id, label, category, icon, formats, fields
+    Field types: text | date | textarea | select | department
+  ============================================================ -->
+  <script>
+    const REQUEST_TYPES = [
+      {
+        id: "road",
+        label: "Road closure / infrastructure notice",
+        category: "Communications",
+        icon: "🚧",
+        formats: ["Website notice", "Facebook post", "Emergency alert"],
+        fields: [
+          { id: "road_name",    label: "Road or area affected",        type: "text",     placeholder: "e.g. Edgemont Road near Town Hall",        full: false },
+          { id: "closure_type", label: "Type of closure",              type: "select",   options: ["Full road closure","Partial lane closure","Sidewalk closure","Detour in effect"], full: false },
+          { id: "reason",       label: "Reason for closure",           type: "text",     placeholder: "e.g. water main repair, paving, culvert work", full: false },
+          { id: "start_date",   label: "Start date",                   type: "date",     full: false },
+          { id: "end_date",     label: "Expected end date",            type: "date",     full: false },
+          { id: "detour",       label: "Detour route (if applicable)", type: "text",     placeholder: "Optional",                                 full: false },
+          { id: "contact",      label: "Contact for questions",        type: "text",     placeholder: "e.g. Highway Department at (603) 763-2212", full: false },
+          { id: "additional",   label: "Anything else to include",     type: "textarea", placeholder: "Optional",                                 full: true  },
+        ]
+      },
+      {
+        id: "event",
+        label: "Event announcement",
+        category: "Communications",
+        icon: "📅",
+        formats: ["Website announcement", "Facebook post", "Newsletter blurb", "All three"],
+        fields: [
+          { id: "event_name",  label: "Event name",              type: "text",      placeholder: "e.g. 4th of July Parade at Sunapee Harbor", full: false },
+          { id: "department",  label: "Hosting department",      type: "department",                                                          full: false },
+          { id: "date",        label: "Date",                    type: "date",                                                                full: false },
+          { id: "time",        label: "Time",                    type: "text",      placeholder: "e.g. 12:00 PM",                            full: false },
+          { id: "location",    label: "Location",                type: "text",      placeholder: "e.g. Sunapee Harbor",                      full: false },
+          { id: "description", label: "What is this event about",type: "textarea",  placeholder: "Describe in your own words",               full: true  },
+          { id: "audience",    label: "Who is this for",         type: "text",      placeholder: "e.g. All residents and visitors",          full: false },
+          { id: "cost",        label: "Cost",                    type: "text",      placeholder: "e.g. Free",                               full: false },
+          { id: "registration",label: "Registration required",   type: "select",    options: ["No registration required","Registration required - provide details below","Space is limited - first come first served"], full: false },
+          { id: "reg_detail",  label: "Registration link or contact", type: "text", placeholder: "Optional",                                full: false },
+          { id: "contact",     label: "Contact for questions",   type: "text",      placeholder: "e.g. recreation@sunapeenh.gov",           full: false },
+        ]
+      },
+      {
+        id: "meeting",
+        label: "Meeting notice",
+        category: "Communications",
+        icon: "📋",
+        formats: ["Website notice", "Facebook post", "Both"],
+        fields: [
+          { id: "body",          label: "Board or committee name",    type: "text",    placeholder: "e.g. Selectboard, Planning Board",       full: false },
+          { id: "meeting_type",  label: "Type of meeting",           type: "select",  options: ["Regular meeting","Special meeting","Public hearing","Workshop","Emergency meeting"], full: false },
+          { id: "date",          label: "Date",                      type: "date",                                                            full: false },
+          { id: "time",          label: "Time",                      type: "text",    placeholder: "e.g. 6:30 PM",                           full: false },
+          { id: "location",      label: "Location",                  type: "text",    placeholder: "e.g. Town Office Meeting Room, 23 Edgemont Road", full: false },
+          { id: "remote",        label: "Remote access",             type: "select",  options: ["In person only","Hybrid - in person and Zoom","Remote only"], full: false },
+          { id: "remote_link",   label: "Zoom or remote access link",type: "text",    placeholder: "Optional",                               full: false },
+          { id: "agenda_items",  label: "Key agenda items",          type: "textarea",placeholder: "List the main topics",                   full: true  },
+          { id: "public_comment",label: "Public comment included",   type: "select",  options: ["Yes - public comment period included","No public comment at this meeting","Written comment accepted"], full: false },
+          { id: "contact",       label: "Contact for questions",     type: "text",    placeholder: "e.g. Town Clerk at (603) 763-2449",      full: false },
+        ]
+      },
+      {
+        id: "emergency",
+        label: "Emergency / weather alert",
+        category: "Communications",
+        icon: "⚠️",
+        formats: ["Emergency alert", "Facebook post", "Both"],
+        fields: [
+          { id: "alert_type",     label: "Type of alert",              type: "select",  options: ["Severe weather","Road closure - emergency","Utility outage","Public safety notice","Health advisory","Other emergency"], full: false },
+          { id: "situation",      label: "What is happening",          type: "textarea",placeholder: "Describe clearly and factually",        full: true  },
+          { id: "affected_area",  label: "Area or residents affected",  type: "text",    placeholder: "e.g. All residents, Harbor area",       full: false },
+          { id: "action_required",label: "What should residents do",   type: "textarea",placeholder: "e.g. Avoid the area, stay indoors",     full: true  },
+          { id: "duration",       label: "Expected duration",          type: "text",    placeholder: "e.g. Until further notice, resolved by 6 PM", full: false },
+          { id: "updates",        label: "Where to get updates",       type: "text",    placeholder: "e.g. sunapeenh.gov, town Facebook page", full: false },
+          { id: "contact",        label: "Emergency contact",          type: "text",    placeholder: "Optional",                              full: false },
+        ]
+      },
+      {
+        id: "program",
+        label: "Program description",
+        category: "Communications",
+        icon: "🎯",
+        formats: ["Website listing", "Facebook post", "Newsletter blurb", "All three"],
+        fields: [
+          { id: "program_name", label: "Program name",            type: "text",     placeholder: "e.g. Summer Reading Challenge",            full: false },
+          { id: "department",   label: "Department",              type: "department",                                                         full: false },
+          { id: "description",  label: "What is this program",   type: "textarea", placeholder: "Describe what participants will do or experience", full: true },
+          { id: "ages",         label: "Age group or audience",  type: "text",     placeholder: "e.g. Ages 6-12, Adults 18+, All ages",     full: false },
+          { id: "dates",        label: "Dates and schedule",     type: "textarea", placeholder: "e.g. Every Tuesday in July, 10:00 AM - 11:30 AM", full: true },
+          { id: "location",     label: "Location",               type: "text",     placeholder: "e.g. Sunapee Public Library",              full: false },
+          { id: "cost",         label: "Cost",                   type: "text",     placeholder: "e.g. Free, $10 per session",              full: false },
+          { id: "registration", label: "How to register",        type: "text",     placeholder: "e.g. Visit the library or call (603) 763-2212", full: false },
+          { id: "capacity",     label: "Capacity limit",         type: "text",     placeholder: "Optional",                                full: false },
+        ]
+      },
+      {
+        id: "newsletter",
+        label: "Newsletter item",
+        category: "Communications",
+        icon: "📰",
+        formats: ["Newsletter item"],
+        fields: [
+          { id: "department", label: "Submitting department",                          type: "department",                                      full: false },
+          { id: "topic",      label: "What is this item about",                        type: "text",     placeholder: "e.g. New recycling hours, Riverwalk update", full: false },
+          { id: "key_info",   label: "Most important information residents need to know", type: "textarea", placeholder: "Write it in your own words - what would you tell a neighbor", full: true },
+          { id: "action",     label: "Anything residents need to do by a certain date", type: "text",     placeholder: "Optional",               full: false },
+          { id: "links",      label: "Any links or resources to include",              type: "text",     placeholder: "Optional",               full: false },
+          { id: "contact",    label: "Contact for questions",                          type: "text",     placeholder: "e.g. (603) 763-2212",   full: false },
+          { id: "length",     label: "Preferred length",                               type: "select",   options: ["Brief - 2 to 3 sentences","Standard - one short paragraph","Detailed - two paragraphs"], full: false },
+        ]
+      },
+      {
+        id: "job",
+        label: "Job posting",
+        category: "Communications",
+        icon: "💼",
+        formats: ["Full job posting", "Social media announcement", "Both"],
+        fields: [
+          { id: "title",          label: "Job title",                type: "text",     placeholder: "e.g. Seasonal Recreation Program Aide",  full: false },
+          { id: "department",     label: "Department",               type: "department",                                                       full: false },
+          { id: "type",           label: "Position type",            type: "select",   options: ["Full-time","Part-time","Seasonal","Per diem","Volunteer"], full: false },
+          { id: "description",    label: "Main responsibilities",    type: "textarea", placeholder: "Describe the role in plain language",    full: true  },
+          { id: "qualifications", label: "Required qualifications",  type: "textarea", placeholder: "e.g. Valid driver's license, experience with...", full: true },
+          { id: "preferred",      label: "Preferred qualifications", type: "textarea", placeholder: "Optional - nice to have but not required", full: true },
+          { id: "salary",         label: "Salary or hourly rate",    type: "text",     placeholder: "e.g. $18-$22/hour, DOE",               full: false },
+          { id: "deadline",       label: "Application deadline",     type: "date",                                                            full: false },
+          { id: "how_to_apply",   label: "How to apply",             type: "textarea", placeholder: "e.g. Submit resume to admin@sunapeenh.gov", full: true },
+        ]
+      },
+      {
+        id: "public_hearing",
+        label: "Public hearing notice",
+        category: "Planning & Policy",
+        icon: "⚖️",
+        formats: ["Legal notice format", "Plain-language website notice", "Both"],
+        fields: [
+          { id: "body",       label: "Issuing board or authority",       type: "text",     placeholder: "e.g. Sunapee Planning Board",          full: false },
+          { id: "subject",    label: "Subject of the public hearing",    type: "text",     placeholder: "e.g. Proposed zoning amendment",       full: false },
+          { id: "applicant",  label: "Applicant name (if applicable)",   type: "text",     placeholder: "Optional",                             full: false },
+          { id: "property",   label: "Property address (if applicable)", type: "text",     placeholder: "Optional",                             full: false },
+          { id: "date",       label: "Hearing date",                     type: "date",                                                          full: false },
+          { id: "time",       label: "Hearing time",                     type: "text",     placeholder: "e.g. 7:00 PM",                        full: false },
+          { id: "location",   label: "Location",                         type: "text",     placeholder: "e.g. Town Office Meeting Room",        full: false },
+          { id: "details",    label: "What is being considered",         type: "textarea", placeholder: "Describe in plain language",           full: true  },
+          { id: "comment",    label: "How residents can submit comment",  type: "textarea", placeholder: "e.g. Attend in person or submit written comment to planning@sunapeenh.gov", full: true },
+          { id: "documents",  label: "Where to review related documents",type: "text",     placeholder: "e.g. Town Clerk's office or sunapeenh.gov", full: false },
+        ]
+      },
+      {
+        id: "ordinance",
+        label: "Ordinance plain-language summary",
+        category: "Planning & Policy",
+        icon: "📜",
+        formats: ["Resident-facing summary", "Staff summary", "Both"],
+        fields: [
+          { id: "ord_name",   label: "Ordinance or bylaw name",          type: "text",     placeholder: "e.g. Transfer Station Use Ordinance",  full: false },
+          { id: "ord_text",   label: "Paste the ordinance text",         type: "textarea", placeholder: "Paste the full ordinance language here", full: true  },
+          { id: "audience",   label: "Who needs this explained",         type: "select",   options: ["Residents","Town staff","Both"],           full: false },
+          { id: "context",    label: "Any additional context",           type: "textarea", placeholder: "Why was this ordinance passed? What problem does it solve?", full: true },
+        ]
+      },
+      {
+        id: "grant_research",
+        label: "Grant opportunity summary",
+        category: "Grant Support",
+        icon: "🔍",
+        formats: ["Eligibility summary", "Go / no-go recommendation", "Both"],
+        fields: [
+          { id: "grant_name", label: "Grant program name",               type: "text",     placeholder: "e.g. USDA Community Facilities Grant", full: false },
+          { id: "grant_text", label: "Paste the grant description",      type: "textarea", placeholder: "Paste the grant description, RFP, or notice here", full: true },
+          { id: "project",    label: "What project could this fund",     type: "textarea", placeholder: "Describe the town's need or project",  full: true  },
+          { id: "deadline",   label: "Deadline (if known)",              type: "date",     full: false },
+        ]
+      },
+      {
+        id: "grant_narrative",
+        label: "Grant narrative",
+        category: "Grant Support",
+        icon: "✍️",
+        formats: ["First draft narrative"],
+        fields: [
+          { id: "grant_name",  label: "Grant program",                   type: "text",     placeholder: "e.g. NH USDA Rural Development",      full: false },
+          { id: "project",     label: "Project name",                    type: "text",     placeholder: "e.g. Highway Garage Roof Replacement", full: false },
+          { id: "criteria",    label: "Grant criteria or requirements",   type: "textarea", placeholder: "Paste the grant criteria here",        full: true  },
+          { id: "need",        label: "Community need and project description", type: "textarea", placeholder: "Describe the problem this project solves and why it matters", full: true },
+          { id: "amount",      label: "Amount requested",                type: "text",     placeholder: "e.g. $125,000",                       full: false },
+          { id: "match",       label: "Match requirement",               type: "text",     placeholder: "e.g. 25% local match = $41,666",      full: false },
+        ]
+      },
+      {
+        id: "budget",
+        label: "Budget narrative",
+        category: "Budget & Finance",
+        icon: "💰",
+        formats: ["Department budget narrative"],
+        fields: [
+          { id: "department",  label: "Department",                      type: "department",                                                    full: false },
+          { id: "amount",      label: "Budget request amount",           type: "text",     placeholder: "e.g. $485,000",                      full: false },
+          { id: "prior_year",  label: "Prior year amount",               type: "text",     placeholder: "e.g. $461,000",                      full: false },
+          { id: "priorities",  label: "Key priorities this budget supports", type: "textarea", placeholder: "What will this budget fund and why", full: true },
+          { id: "changes",     label: "Significant changes from prior year", type: "textarea", placeholder: "What is new, increased, or decreased and why", full: true },
+        ]
+      },
+      {
+        id: "annual",
+        label: "Annual town report section",
+        category: "Budget & Finance",
+        icon: "📊",
+        formats: ["Annual report section"],
+        fields: [
+          { id: "department",      label: "Department",                  type: "department",                                                    full: false },
+          { id: "accomplishments", label: "Major accomplishments this year", type: "textarea", placeholder: "List what the department did well", full: true },
+          { id: "data",            label: "Key data or metrics",         type: "textarea", placeholder: "e.g. calls responded to, programs run, permits issued", full: true },
+          { id: "challenges",      label: "Challenges or notable issues",type: "textarea", placeholder: "Optional",                             full: true },
+          { id: "priorities",      label: "Priorities for next year",    type: "textarea", placeholder: "What is the department focused on going forward", full: true },
+        ]
+      },
+      {
+        id: "job_internal",
+        label: "Internal memo / announcement",
+        category: "HR & Operations",
+        icon: "📨",
+        formats: ["Internal memo", "Staff email", "Both"],
+        fields: [
+          { id: "from",       label: "From",                             type: "text",     placeholder: "e.g. Town Administrator",             full: false },
+          { id: "to",         label: "To",                               type: "text",     placeholder: "e.g. All Staff, Highway Department",   full: false },
+          { id: "subject",    label: "Subject",                          type: "text",     placeholder: "e.g. Updated snow removal protocol",   full: false },
+          { id: "message",    label: "What do you need to communicate",  type: "textarea", placeholder: "Write it in plain language",           full: true  },
+          { id: "action",     label: "Any action required from staff",   type: "text",     placeholder: "Optional",                             full: false },
+          { id: "deadline",   label: "Deadline if applicable",           type: "date",     full: false },
+        ]
+      },
+    ];
+  </script>
+
+  <!-- ============================================================
+    APPLICATION LOGIC - NO EDITS NEEDED BELOW
+  ============================================================ -->
+  <script>
+    let state = {
+      view: "home",
+      selectedType: null,
+      formData: {},
+      selectedFormat: "",
+      output: "",
+      prompt: "",
+      showPrompt: false,
+      copied: false,
+    };
+
+    // Apply config
+    document.getElementById("page-title").textContent = `${TOWN.name} · Communications Portal`;
+    document.getElementById("header-name").textContent = TOWN.name;
+    document.getElementById("header-tagline").textContent = TOWN.tagline;
+    document.getElementById("footer-town").textContent = `${TOWN.name}, ${TOWN.state}`;
+
+    // Apply colors
+    document.documentElement.style.setProperty("--primary", TOWN.primaryColor);
+    document.documentElement.style.setProperty("--accent", TOWN.accentColor);
+
+    // Build department options HTML
+    function deptOptions() {
+      return `<option value="">Select department...</option>` +
+        TOWN.departments.map(d => `<option value="${d}">${d}</option>`).join("");
+    }
+
+    function render() {
+      const main = document.getElementById("main");
+      if (state.view === "home") main.innerHTML = renderHome();
+      else if (state.view === "form") main.innerHTML = renderForm();
+      else if (state.view === "loading") main.innerHTML = renderLoading();
+      else if (state.view === "output") main.innerHTML = renderOutput();
+      bindEvents();
+    }
+
+    function renderHome() {
+      const cats = [...new Set(REQUEST_TYPES.map(t => t.category))];
+      let html = `<div class="home-intro"><h2>What do you need today?</h2><p>Select a request type. Fill in the details. Get a finished communication in ${TOWN.name}'s voice.</p></div>`;
+      cats.forEach(cat => {
+        html += `<span class="cat-label">${cat}</span><div class="type-grid">`;
+        REQUEST_TYPES.filter(t => t.category === cat).forEach(t => {
+          html += `<div class="type-card" onclick="selectType('${t.id}')">
+            <div class="type-icon">${t.icon}</div>
+            <div class="type-info"><h3>${t.label}</h3><span>${t.category}</span></div>
+          </div>`;
+        });
+        html += `</div>`;
+      });
+      return html;
+    }
+
+    function renderForm() {
+      const t = state.selectedType;
+      const fieldsHtml = t.fields.map(f => {
+        const val = (state.formData[f.id] || "").replace(/"/g, "&quot;");
+        const cls = `field${f.full ? " field-full" : ""}`;
+        let input = "";
+        if (f.type === "textarea") {
+          input = `<textarea id="ff_${f.id}" oninput="setForm('${f.id}',this.value)" placeholder="${f.placeholder || ""}">${state.formData[f.id] || ""}</textarea>`;
+        } else if (f.type === "select") {
+          const opts = f.options.map(o => `<option value="${o}"${state.formData[f.id]===o?" selected":""}>${o}</option>`).join("");
+          input = `<select id="ff_${f.id}" onchange="setForm('${f.id}',this.value)"><option value="">Select...</option>${opts}</select>`;
+        } else if (f.type === "department") {
+          input = `<select id="ff_${f.id}" onchange="setForm('${f.id}',this.value)">${deptOptions()}</select>`;
+          if (state.formData[f.id]) {
+            input = input.replace(`value="${state.formData[f.id]}"`, `value="${state.formData[f.id]}" selected`);
+          }
+        } else {
+          input = `<input type="${f.type}" id="ff_${f.id}" value="${val}" oninput="setForm('${f.id}',this.value)" placeholder="${f.placeholder || ""}">`;
+        }
+        return `<div class="${cls}"><label>${f.label}</label>${input}</div>`;
+      }).join("");
+
+      const formatsHtml = t.formats.map((fmt, i) =>
+        `<label class="format-opt"><input type="radio" name="fmt" value="${fmt}" ${state.selectedFormat===fmt?"checked":""} onchange="setFormat('${fmt}')"> ${fmt}</label>`
+      ).join("");
+
+      return `
+        <div class="form-panel">
+          <div class="form-header">
+            <div class="form-header-icon">${t.icon}</div>
+            <h2>${t.label}</h2>
+            <span>${t.category}</span>
+          </div>
+          <div class="form-body">${fieldsHtml}</div>
+          <div class="format-bar">
+            <label>Output format</label>
+            <div class="format-options">${formatsHtml}</div>
+          </div>
+          <div class="submit-row">
+            <button class="btn-generate" onclick="generate()">Generate Communication</button>
+            <button class="btn-back" onclick="goHome()">Start over</button>
+          </div>
+        </div>`;
+    }
+
+    function renderLoading() {
+      return `
+        <div class="form-panel">
+          <div class="form-header">
+            <div class="form-header-icon">${state.selectedType.icon}</div>
+            <h2>${state.selectedType.label}</h2>
+          </div>
+          <div class="loading">
+            <div class="spinner"></div>
+            Generating your communication in ${TOWN.name}'s voice...
+          </div>
+        </div>`;
+    }
+
+    function renderOutput() {
+      return `
+        <div class="output-panel">
+          <div class="output-header">
+            <h3>&#10003; Communication ready</h3>
+            <button class="btn-copy" onclick="copyOutput()">${state.copied ? "Copied!" : "Copy to clipboard"}</button>
+          </div>
+          <div class="output-body">${escHtml(state.output)}</div>
+          <div class="output-actions">
+            <button class="btn-new" onclick="goHome()">New request</button>
+            <button class="btn-prompt" onclick="togglePrompt()">${state.showPrompt ? "Hide" : "View"} prompt history</button>
+          </div>
+          ${state.showPrompt ? `<div class="prompt-panel"><span class="prompt-label">Prompt used to generate this communication</span>${escHtml(state.prompt)}</div>` : ""}
+        </div>`;
+    }
+
+    function bindEvents() {}
+
+    function escHtml(str) {
+      return (str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+
+    function selectType(id) {
+      state.selectedType = REQUEST_TYPES.find(t => t.id === id);
+      state.formData = {};
+      state.selectedFormat = state.selectedType.formats[0];
+      state.view = "form";
+      render();
+    }
+
+    function setForm(key, val) { state.formData[key] = val; }
+    function setFormat(fmt) { state.selectedFormat = fmt; }
+
+    function goHome() {
+      state.view = "home";
+      state.selectedType = null;
+      state.formData = {};
+      state.output = "";
+      state.prompt = "";
+      state.showPrompt = false;
+      render();
+    }
+
+    function buildPrompt() {
+      const t = state.selectedType;
+      const fieldSummary = t.fields
+        .map(f => {
+          const v = state.formData[f.id] || "";
+          return v ? `${f.label}: ${v}` : null;
+        })
+        .filter(Boolean)
+        .join("\n");
+
+      return `You are a professional municipal communications writer for ${TOWN.name}, ${TOWN.state}.
+
+TOWN VOICE & STYLE GUIDELINES:
+${TOWN.voiceGuidelines}
+
+REQUEST TYPE: ${t.label}
+OUTPUT FORMAT REQUESTED: ${state.selectedFormat}
+
+INFORMATION PROVIDED BY DEPARTMENT STAFF:
+${fieldSummary}
+
+INSTRUCTIONS:
+Write the requested communication(s) in the town's voice, following all style guidelines precisely.
+Format clearly. If multiple output formats were requested, label each section clearly.
+Do not add information that was not provided. Do not speculate.
+Keep language clear, direct, and resident-friendly.
+Output only the finished communication(s) - no preamble, no meta-commentary.`;
+    }
+
+    async function generate() {
+      state.view = "loading";
+      render();
+
+      const prompt = buildPrompt();
+
+      try {
+        const res = await fetch("/.netlify/functions/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt })
+        });
+
+        const data = await res.json();
+        const text = data.text || "";
+
+        if (!text) throw new Error("No response");
+
+        state.output = text;
+        state.prompt = prompt;
+        state.view = "output";
+        render();
+
+      } catch (err) {
+        state.view = "form";
+        render();
+        const submitRow = document.querySelector(".submit-row");
+        if (submitRow) {
+          submitRow.insertAdjacentHTML("beforebegin", `<div class="error-msg">Something went wrong generating your communication. Please try again.</div>`);
+        }
+      }
+    }
+
+    function copyOutput() {
+      navigator.clipboard.writeText(state.output);
+      state.copied = true;
+      render();
+      setTimeout(() => { state.copied = false; render(); }, 2000);
+    }
+
+    function togglePrompt() {
+      state.showPrompt = !state.showPrompt;
+      render();
+    }
+
+    // Init
+    render();
+  </script>
+
+</body>
+</html>

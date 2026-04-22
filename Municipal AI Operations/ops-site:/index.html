@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Municipal AI Operations · Master Status Board</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #1B3A5C; --green: #2E7D4F; --gold: #C8922A; --purple: #534AB7;
+      --bg: #F7F5F0; --surface: #FFFFFF; --border: #D5D0C8;
+      --text: #1A1A1A; --muted: #6B6560; --hint: #9A9490;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 2rem; }
+    .container { max-width: 900px; margin: 0 auto; }
+    .page-header { margin-bottom: 2rem; }
+    .page-header h1 { font-size: 26px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+    .page-header p { font-size: 14px; color: var(--muted); }
+
+    .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 2rem; }
+    .stat { background: var(--surface); border: 0.5px solid var(--border); border-radius: 10px; padding: 1rem; text-align: center; }
+    .stat-num { font-size: 32px; font-weight: 500; color: var(--navy); line-height: 1; }
+    .stat-label { font-size: 12px; color: var(--muted); margin-top: 5px; }
+
+    .tabs { display: flex; gap: 0; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    .tab-btn { font-size: 14px; padding: 10px 20px; border: none; background: none; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: 'DM Sans', sans-serif; font-weight: 400; transition: color .15s; }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--navy); border-bottom-color: var(--navy); font-weight: 500; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .cat-label { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--hint); margin: 1.5rem 0 .75rem; }
+    .artifact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-bottom: 1rem; }
+    .artifact-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: 8px; padding: 14px 14px 12px; border-left: 3px solid var(--accent-clr); }
+    .artifact-card h4 { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 4px; line-height: 1.3; }
+    .artifact-card p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .artifact-card .tag { font-size: 10px; font-weight: 500; margin-top: 8px; display: inline-block; padding: 2px 8px; border-radius: 10px; background: #E8E5DF; color: var(--muted); }
+
+    .item-list { display: flex; flex-direction: column; gap: 8px; }
+    .item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; background: var(--surface); border: 0.5px solid var(--border); border-radius: 8px; border-left: 3px solid var(--item-clr); }
+    .item-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--item-clr); flex-shrink: 0; margin-top: 5px; }
+    .item-text { font-size: 14px; color: var(--text); line-height: 1.4; flex: 1; }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+    .priority-high { --item-clr: #E24B4A; background: #FFFAFA; }
+    .priority-med { --item-clr: #BA7517; background: #FFFDF8; }
+    .priority-low { --item-clr: #639922; background: #FAFFF7; }
+    .priority-wish { --item-clr: #7F77DD; background: #FAFAFE; }
+
+    .legend { display: flex; gap: 16px; margin-bottom: 1rem; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    @media (max-width: 600px) {
+      body { padding: 1rem; }
+      .stat-row { grid-template-columns: repeat(2, 1fr); }
+      .artifact-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="page-header">
+    <h1>Municipal AI Operations · Master Status Board</h1>
+    <p>Everything built, everything still needed, and the wishlist. Updated April 2026.</p>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">HTML templates</div></div>
+    <div class="stat"><div class="stat-num">7</div><div class="stat-label">Word documents</div></div>
+    <div class="stat"><div class="stat-num">2</div><div class="stat-label">Live apps</div></div>
+    <div class="stat"><div class="stat-num">1</div><div class="stat-label">Domain registered</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="show('artifacts', this)">Artifacts built</button>
+    <button class="tab-btn" onclick="show('todo', this)">Still needed</button>
+    <button class="tab-btn" onclick="show('wishlist', this)">Wishlist</button>
+  </div>
+
+  <!-- ARTIFACTS -->
+  <div id="artifacts" class="panel active">
+
+    <div class="cat-label">HTML — deployable to Netlify</div>
+    <div class="artifact-grid">
+      <div class="artifact-card" style="--accent-clr:#2E7D4F">
+        <h4>Town landing page template</h4>
+        <p>Fully configurable. 20-variable TOWN block at the top. ~15 min per town.</p>
+        <span class="tag">TEMPLATE</span>
+      </div>
+      <div class="artifact-card" style="--accent-clr:#2E7D4F">
+        <h4>Communications portal template</h4>
+        <p>14 request types. Real-time AI output in town voice. ~10 min per town.</p>
+        <span class="tag">TEMPLATE</span>
+      </div>
+      <div class="artifact-card" style="--accent-clr:#2E7D4F">
+        <h4>Request portal + dashboard</h4>
+        <p>Town submissions, your PIN dashboard, spin-up checklist per town. Persistent.</p>
+        <span class="tag">LIVE APP</span>
+      </div>
+      <div class="artifact-card" style="--accent-clr:#C8922A">
+        <h4>Sunapee demo landing page</h4>
+        <p>Town-specific. Real dept names, real before/after, real contact numbers.</p>
+        <span class="tag">DEMO</span>
+      </div>
+    </div>
+
+    <div class="cat-label">Word documents</div>
+    <div class="artifact-grid">
+      <div class="artifact-card" style="--accent-clr:#1B3A5C">
+        <h4>Business concept document</h4>
+        <p>Full offer, pricing, go-to-market, NH municipal focus, exit thesis.</p>
+        <span class="tag">INTERNAL</span>
+      </div>
+      <div class="artifact-card" style="--accent-clr:#1B3A5C">
+        <h4>Town manager pitch document</h4>
+        <p>Client-facing. Problem, offer, tools, privacy, pricing, timeline.</p>
+        <span class="tag">CLIENT</span>
+      </div>
+      <div class="artifact-card" style="--accent-clr:#1B3A5C">
+        <h4>Municipal AI operating system menu</h4>
+        <p>36 apps across 10 categories. Foundation / Core / Advanced tiers.</p>
+        <span class="tag">INTERNAL</span>
+      </div>
+      <div class="artifact-card" style="--accent-clr:#1B3A5C">
+        <h4>Sunapee brand & voice guidelines</h4>
+        <p>Draft. Before/after examples, voice attributes, full terminology standards.</p>
+        <span class="tag">TEMPLATE</span>
+      </div>
+      <div class="artifact-card" style="--accent-clr:#1B3A5C">
+        <h4>Onboarding intake document</h4>
+        <p>11 sections. Everything needed from one onboarding meeting, no follow-up.</p>
+        <span class="tag">OPERATIONAL</span>
+      </div>
+      <div class="artifact-card" style="--accent-clr:#1B3A5C">
+        <h4>Build & management tracker</h4>
+        <p>Per-town. 18 apps tracked, milestone timeline, issue log, notes.</p>
+        <span class="tag">OPERATIONAL</span>
+      </div>
+      <div class="artifact-card" style="--accent-clr:#1B3A5C">
+        <h4>New town spin-up checklist</h4>
+        <p>6 phases, 70+ items. Also built into the request portal dashboard.</p>
+        <span class="tag">OPERATIONAL</span>
+      </div>
+    </div>
+
+    <div class="cat-label">Brand & infrastructure</div>
+    <div class="artifact-grid">
+      <div class="artifact-card" style="--accent-clr:#534AB7">
+        <h4>municipalaioperations.com</h4>
+        <p>Registered on IONOS. DNS pointed. SSL pending propagation.</p>
+        <span class="tag">DOMAIN</span>
+      </div>
+      <div class="artifact-card" style="--accent-clr:#534AB7">
+        <h4>tanya@municipalaioperations.com</h4>
+        <p>Professional email on domain. Forwarding to primary inbox.</p>
+        <span class="tag">EMAIL</span>
+      </div>
+      <div class="artifact-card" style="--accent-clr:#534AB7">
+        <h4>Subdomain structure</h4>
+        <p>[town].municipalaioperations.com per client. Portal and landing page per town.</p>
+        <span class="tag">INFRASTRUCTURE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STILL NEEDED -->
+  <div id="todo" class="panel">
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>This week</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>This month</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#639922"></div>Small fixes</div>
+    </div>
+    <div class="item-list">
+      <div class="item priority-high">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Make the call — get the first yes</div><div class="item-sub">Everything else funds this. The town manager you know personally. This week.</div></div>
+      </div>
+      <div class="item priority-high">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Deploy the request portal to Netlify</div><div class="item-sub">portal.municipalaioperations.com — rename to index.html, drag and drop, done in five minutes</div></div>
+      </div>
+      <div class="item priority-high">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Deploy the Sunapee demo landing page</div><div class="item-sub">sunapee.municipalaioperations.com — the link you send before the call to show her the page built for her town</div></div>
+      </div>
+      <div class="item priority-high">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Deploy the Sunapee Communications Portal</div><div class="item-sub">portal-sunapee.municipalaioperations.com — requires Anthropic API key set in Netlify environment variables</div></div>
+      </div>
+      <div class="item priority-high">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Service agreement document</div><div class="item-sub">30-day notice, data privacy commitment, workspace transfer terms — needs a proper legal document before first signing</div></div>
+      </div>
+      <div class="item priority-med">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Get the Anthropic API key set up</div><div class="item-sub">console.anthropic.com — needed for the deployed portal to generate real communications</div></div>
+      </div>
+      <div class="item priority-med">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Finalize Sunapee brand & voice guidelines with real colors and logo</div><div class="item-sub">Screenshots from their site — confirm exact color codes, download logo file, update the document</div></div>
+      </div>
+      <div class="item priority-med">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Build the brand & voice guidelines Word template</div><div class="item-sub">The Sunapee doc exists — needs a clean version with config variables at the top like the HTML templates</div></div>
+      </div>
+      <div class="item priority-med">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Set up project board (Notion or Trello)</div><div class="item-sub">The request portal handles submissions — you still need a workflow board for in-progress work</div></div>
+      </div>
+      <div class="item priority-med">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Update landing page portal link once portal is deployed</div><div class="item-sub">One line change in the TOWN config — portalUrl field — then redeploy</div></div>
+      </div>
+      <div class="item priority-low">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Sync stat bar fixes to Sunapee demo file</div><div class="item-sub">Change 60-90 days to 2-3 days delivery — already done in template, not yet applied to sunapee-demo.html</div></div>
+      </div>
+      <div class="item priority-low">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Fix CTA email visibility in Sunapee demo</div><div class="item-sub">Already fixed in template — apply same CSS fix to sunapee-demo.html</div></div>
+      </div>
+      <div class="item priority-low">
+        <div class="item-dot"></div>
+        <div><div class="item-text">LinkedIn post announcing the service</div><div class="item-sub">Your audience knows you — one post to signal the launch and start building the waitlist</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WISHLIST -->
+  <div id="wishlist" class="panel">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:1rem">Ideas worth building as the service grows. No urgency — just keeping the list alive.</p>
+    <div class="item-list">
+      <div class="item priority-wish">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Graphic generator built into the portal</div><div class="item-sub">Branded town graphics alongside every written communication — event posters, road closure cards, emergency alerts</div></div>
+      </div>
+      <div class="item priority-wish">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Newsletter builder app</div><div class="item-sub">Departments submit items all month, app assembles the full newsletter draft automatically at month end</div></div>
+      </div>
+      <div class="item priority-wish">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Meeting minutes assistant</div><div class="item-sub">Paste raw notes or rough transcript, get properly formatted public minutes back same day</div></div>
+      </div>
+      <div class="item priority-wish">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Grant opportunity summarizer</div><div class="item-sub">Paste a grant description, get eligibility summary and go/no-go recommendation in minutes</div></div>
+      </div>
+      <div class="item priority-wish">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Voice compliance checker</div><div class="item-sub">Paste any draft communication, get it checked against the town's brand guidelines before it goes out</div></div>
+      </div>
+      <div class="item priority-wish">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Social media content calendar builder</div><div class="item-sub">Submit upcoming events and priorities, get a full month of platform-specific posts ready to schedule</div></div>
+      </div>
+      <div class="item priority-wish">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Annual town report section builder</div><div class="item-sub">Each department submits their year through a form, consistently formatted report sections come back</div></div>
+      </div>
+      <div class="item priority-wish">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Expand to Vermont, Maine, Massachusetts</div><div class="item-sub">Phase 2 once the NH model is proven and replicable. Same system, new state civic networks.</div></div>
+      </div>
+      <div class="item priority-wish">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Hire one part-time operator</div><div class="item-sub">Once at 8+ towns the volume justifies bringing someone in to run the portal queue</div></div>
+      </div>
+      <div class="item priority-wish">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Resident-facing portal</div><div class="item-sub">Public tool where residents check road closures, events, and town notices in real time</div></div>
+      </div>
+      <div class="item priority-wish">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Case study document after first 90 days</div><div class="item-sub">What the town had before, what changed, what it costs vs. alternatives — the pitch that sells the next five towns</div></div>
+      </div>
+      <div class="item priority-wish">
+        <div class="item-dot"></div>
+        <div><div class="item-text">Acquisition readiness package</div><div class="item-sub">Documented methodology, data asset summary, client portfolio overview — for CivicPlus or similar when the time is right</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
